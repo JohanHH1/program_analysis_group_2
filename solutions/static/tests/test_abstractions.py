@@ -28,6 +28,10 @@ def st_signset():
         st.sets(st.integers(min_value=-1, max_value=1)).map(frozenset).map(ab.SignSet)
     )
 
+def test_interval_abstract():
+    values = {jvms.StackInt(-2), jvms.StackInt(3), jvms.StackInt(5)}
+
+    assert ab.Interval.abstract(values) == ab.Interval(-2, 5)
 
 @given(st_signset(), st_signset(), st_signset())
 def test_signset_is_poset(a: ab.SignSet, b: ab.SignSet, c: ab.SignSet):

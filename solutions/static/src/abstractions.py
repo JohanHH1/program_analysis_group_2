@@ -383,9 +383,26 @@ class Interval(Abstraction, Lattice):
     def __sexpr__(self):
         return str(self)
 
+    # this function returns the interval that safely represents all of them
     @classmethod
     def abstract(cls, values: Iterable[jvms.StackValue]) -> Self:
-        raise NotImplementedError("TODO")
+        min_value = None
+        max_value = None
+        found_int = False
+        for value in values:
+            if not isinstance(value, jvms.StackInt):
+                raise NotImplementedError(f"Unsupported value {value!r}")
+            if not found_int:
+                min_value = value.value
+                max_value = value.value
+                found_int = True
+            else:
+                min_value = min(min_value, value.value)
+                max_value = max(max_value, value.value)
+        if not found_int:
+            return cls.bot()
+
+        return cls(min_value,max_value)
 
     def __contains__(self, value: jvms.StackValue) -> bool:
         raise NotImplementedError("TODO")
