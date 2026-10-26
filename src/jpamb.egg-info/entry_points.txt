@@ -1,0 +1,4 @@
+[console_scripts]
+jpamb = cli:cli
+jpamb-analysis-dummy = analysis_dummy:main
+jpamb-interpreter-dummy = interpreter_dummy:main
