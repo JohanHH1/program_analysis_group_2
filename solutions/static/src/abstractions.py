@@ -404,18 +404,48 @@ class Interval(Abstraction, Lattice):
 
         return cls(min_value,max_value)
 
+    # returns true or false whether the value is within the array 
     def __contains__(self, value: jvms.StackValue) -> bool:
-        raise NotImplementedError("TODO")
+        if not isinstance(value, jvms.StackInt):
+            raise NotImplementedError(f"Unsupported value {value!r}")
+        
+        return((self.min is None or self.min <= value.value) 
+               or (self.max is None or value.value <= self.max))
 
     @classmethod
     def top(cls) -> Self:
-        raise NotImplementedError("TODO")
+        return cls(None, None)
 
     def __or__(self, other: "Interval") -> "Interval":
-        raise NotImplementedError("TODO")
+        if not isinstance(other, Interval):
+            return NotImplemented
+        if self.min is None or other.min is None:
+            min_value = None
+        else:
+            min_value = min(self.min, other.min)
+        if self.max is None or other.max is None:
+            max_value = None
+        else:
+            max_value = max(self.max, other.max)
+        return Interval(min_value, max_value)
 
     def __and__(self, other: "Interval") -> "Interval":
-        raise NotImplementedError("TODO")
+        if not isinstance(other, Interval):
+            return NotImplemented
+        if self.min is None:
+            min_value = other.min
+        elif other.min is None:
+            min_value = self.min
+        else:
+            min_value = max(self.min, other.min)
+
+        if self.max is None:
+            max_value = other.max
+        elif other.max is None:
+            max_value = self.max
+        else:
+            max_value = min(self.max, other.max)
+        return Interval(min_value,max_value)
 
     def __lt__(self, other: "Interval") -> bool:
         raise NotImplementedError("TODO")
