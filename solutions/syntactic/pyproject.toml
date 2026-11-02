@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 syntactic-treesitter = "syntactic_treesitter:main"
+syntactic-treesitter-b = "syntactic_treesitterB:main"
 syntactic-regex = "syntactic_regex:main"
 syntactic-bytecode = "syntactic_bytecode:main"
 
