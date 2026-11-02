@@ -455,7 +455,7 @@ def build(ctx, compile, document, test, benchmark):
         ctx.suite.test(docker=docker, eff=ctx.eff)
 
     if benchmark:
-        tools = ["solution-dynamic-interpreter"]
+        tools = ["dynamic-interpreter"]
         tool_configs = []
         for tool in tools:
             tool_bin = shutil.which(tool)

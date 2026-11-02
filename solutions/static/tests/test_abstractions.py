@@ -33,6 +33,67 @@ def test_interval_abstract():
 
     assert ab.Interval.abstract(values) == ab.Interval(-2, 5)
 
+
+def test_interval_top_and_bottom_are_distinct():
+    assert ab.Interval.top() == ab.Interval(None, None)
+    assert ab.Interval.bot() != ab.Interval.top()
+
+
+def test_interval_join_spans_both_intervals():
+    left = ab.Interval(-4, 2)
+    right = ab.Interval(1, 7)
+
+    assert left | right == ab.Interval(-4, 7)
+    assert right | left == ab.Interval(-4, 7)
+
+
+def test_interval_join_with_unbounded_intervals():
+    interval = ab.Interval(-2, 5)
+
+    assert ab.Interval(None, 3) | interval == ab.Interval(None, 5)
+    assert ab.Interval(1, None) | interval == ab.Interval(-2, None)
+
+
+def test_interval_meet_intersects_overlapping_intervals():
+    left = ab.Interval(-4, 2)
+    right = ab.Interval(1, 7)
+
+    assert left & right == ab.Interval(1, 2)
+    assert right & left == ab.Interval(1, 2)
+
+
+def test_interval_meet_of_disjoint_intervals_is_bottom():
+    assert ab.Interval(-4, -1) & ab.Interval(2, 7) == ab.Interval.bot()
+
+
+def test_interval_meet_with_unbounded_intervals():
+    interval = ab.Interval(-2, 5)
+
+    assert ab.Interval(None, 3) & interval == ab.Interval(-2, 3)
+    assert ab.Interval(1, None) & interval == ab.Interval(1, 5)
+
+
+def test_interval_order_means_set_inclusion():
+    narrow = ab.Interval(2, 4)
+    wide = ab.Interval(1, 5)
+    overlapping = ab.Interval(3, 6)
+
+    assert narrow < wide
+    assert wide > narrow
+    assert not wide < narrow
+    assert not narrow > wide
+    assert not narrow < overlapping
+    assert not narrow > overlapping
+    assert not narrow < narrow
+    assert not narrow > narrow
+
+
+def test_interval_order_handles_unbounded_intervals():
+    assert ab.Interval(2, 4) < ab.Interval(None, 4)
+    assert ab.Interval(2, 4) < ab.Interval(2, None)
+    assert ab.Interval(None, 4) > ab.Interval(2, 4)
+    assert ab.Interval(2, None) > ab.Interval(2, 4)
+
 @given(st_signset(), st_signset(), st_signset())
 def test_signset_is_poset(a: ab.SignSet, b: ab.SignSet, c: ab.SignSet):
     ab.is_poset(a, b, c)

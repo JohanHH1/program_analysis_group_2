@@ -114,4 +114,51 @@ public class Arrays {
     }
     assert sum > 300;
   }
+
+
+  @Case("(-2) -> out of bounds")
+  @Case("(-1) -> ok")
+  @Case("(1) -> ok")
+  @Case("(2) -> out of bounds")
+  @Tag({ARRAY})
+  public static int varOutOfBounds(int i) {
+    int[] array = {10, 20, 30};
+    int index = i + 1;
+    return array[index];
+  }
+
+  @Case("([I: 10, 20, 30, 40, 50], -2) -> out of bounds")
+  @Case("([I: 10, 20, 30, 40, 50], -1) -> ok")
+  @Case("([I: 10, 20, 30, 40, 50], 0) -> ok")
+  @Case("([I: 10, 20, 30, 40, 50], 3) -> ok")
+  @Case("([I: 10, 20, 30, 40, 50], 4) -> out of bounds")
+  @Tag({ARRAY})
+  public static int getElement(int[] array, int input) {
+    int index = input + 1;
+    return array[index];
+  }
+
+  @Case("(-1) -> out of bounds")
+  @Case("(0) -> ok")
+  @Case("(4) -> ok")
+  @Case("(5) -> out of bounds")
+  @Tag({ARRAY})
+  public static int getElementAtInputIndex(int input) {
+    int[] array = {10, 20, 30, 40, 50};
+    return array[input];
+  }
+
+  @Case("(-1) -> out of bounds")
+  @Case("(0) -> ok")
+  @Case("(1) -> ok")
+  @Case("(2) -> out of bounds")
+  @Tag({ARRAY})
+  public static int getElementAtDoubledIndex(int input) {
+    int[] array = {10, 20, 30};
+    int index = input * 2;
+    return array[index];
+  }
+
+
+
 }
