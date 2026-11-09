@@ -4,17 +4,18 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from abstractions import SignSet
+from abstractions import Interval
+from abstractions import chooseDomain
 
 import jpamb
 import sexpr
 from jpamb import jvm
 from jvm.state import PC, StackInt
 
-
 @dataclass(frozen=True)
 class State(sexpr.AsSExpr):
-    locals: tuple[SignSet, ...]
-    stack: tuple[SignSet, ...]
+    locals: tuple[chooseDomain, ...]
+    stack: tuple[chooseDomain, ...]
 
     def __post_init__(self):
         assert isinstance(self.locals, tuple)
@@ -33,8 +34,8 @@ class State(sexpr.AsSExpr):
             tuple(s1 | s2 for s1, s2 in zip(self.stack, other.stack)),
         )
 
-    def push(self, value: SignSet):
-        assert isinstance(value, SignSet), f"Expected sign set but got {value}"
+    def push(self, value: chooseDomain):
+        assert isinstance(value, chooseDomain), f"Expected sign set but got {value}"
         return State(self.locals, self.stack + (value,))
 
     def pop(self, number=1):
@@ -49,11 +50,13 @@ class State(sexpr.AsSExpr):
             self.stack,
         )
 
+#abstraction class der kan kender forskel på de to ting
 
 def manystep(
     bc: jpamb.Bytecode,
     pc: PC,
     state: State,
+    domain: type[chooseDomain] = Interval
 ) -> Iterable[tuple[PC, object] | str]:
     opr = bc[pc]
     match opr:
@@ -62,14 +65,14 @@ def manystep(
             assert field.extension.name == "$assertionsDisabled"
 
             # Hack - Assuming assertions are never disabled
-            va = SignSet.abstract([StackInt(0)])
+            va = domain.abstract([StackInt(0)])
 
             yield (pc + 1, state.push(va))
 
         case jvm.Ifz(condition=op, target=target):
             [val], after = state.pop(1)
 
-            for res in SignSet.compare(val, SignSet.abstract([StackInt(0)]), op):
+            for res in domain.compare(val, domain.abstract([StackInt(0)]), op):
                 match res:
                     case True:
                         yield (pc % target, after)
@@ -98,15 +101,15 @@ def manystep(
             result, errors = v1.arithmetic(v2,op)
             for error in errors:
                 yield error
-            if result.signs:
+            if domain.is_bottom:
                 yield (pc+1, after.push(result))
 
         case jvm.Push(type=t, value=v):
             if isinstance(t, jvm.Int):
-                value = SignSet.abstract([StackInt(v)])
+                value = domain.abstract([StackInt(v)])
 
             elif isinstance(t, jvm.Reference) or str(t).startswith(("L", "[")):
-                value = SignSet.from_sign("0" if v == 0 else "+")
+                value = domain.from_sign("0" if v == 0 else "+")
 
             else:
                 raise NotImplementedError(f"unsupported push type {t}")
@@ -115,48 +118,48 @@ def manystep(
 
         case jvm.NewArray(type=jvm.Int(), dim=1):
             [size],after = state.pop(1)
-            if -1 in size.signs:
+            if -1 in size.is_bottom:
                 yield "negative array size"
-            if 0 in size.signs or 1 in size.signs:
-                reference = SignSet.from_sign("+")
+            if 0 in size.is_bottom or 1 in size.is_bottom:
+                reference = domain.from_sign("+")
                 yield (pc+1, after.push(reference))
 
         case jvm.ArrayStore(type=jvm.Int()):
             [reference, index, value], after = state.pop(3)
-            if not reference.signs or not index.signs or not value.signs:
+            if not reference.is_bottom or not index.is_bottom or not value.is_bottom:
                 return
-            if 0 in reference.signs:
+            if 0 in reference.is_bottom:
                 yield "null pointer"
-            if 1 in reference.signs:
+            if 1 in reference.is_bottom:
                 yield "out of bounds"
-                if 0 in index.signs or 1 in index.signs:
+                if 0 in index.is_bottom or 1 in index.is_bottom:
                     yield (pc+1,after)
 
         case jvm.ArrayLength():
             [reference], after = state.pop(1)
-            if 0 in reference.signs:
+            if 0 in reference.is_bottom:
                 yield "null pointer"
-            if 1 in reference.signs:
-                length = SignSet.from_sign("0+")
+            if 1 in reference.is_bottom:
+                length = domain.from_sign("0+")
                 yield (pc+1, after.push(length))
 
         case jvm.ArrayLoad(type=jvm.Int() | jvm.Char()):
             [reference, index], after = state.pop(2)
-            if not reference.signs or not index.signs:
+            if not reference.is_bottom or not index.is_bottom:
                 return
-            if 0 in reference.signs:
+            if 0 in reference.is_bottom:
                 yield "null pointer"
-            if 1 in reference.signs:
+            if 1 in reference.is_bottom:
                 yield "out of bounds"
-                if 0 in index.signs or 1 in index.signs:
-                    yield(pc+1,after.push(SignSet.top()))
+                if 0 in index.is_bottom or 1 in index.is_bottom:
+                    yield(pc+1,after.push(domain.top()))
         case jvm.Incr(index=i, amount=amount):
             value = state.load(i)
-            increment = SignSet.abstract([StackInt(amount)])
+            increment = domain.abstract([StackInt(amount)])
             result, errors = value.arithmetic(increment, jvm.BinaryOpr.Add)
             for error in errors:
                 yield error
-            if result.signs:
+            if result.is_bottom:
                 yield (pc+1, state.store(i,result))
 
         case jvm.Dup(words=1):
@@ -187,7 +190,7 @@ def manystep(
                 args, after = (), state
 
             callee = bc.getmethod(method)
-            locals_ = [SignSet.bot()] * callee.max_locals
+            locals_ = [domain.bot()] * callee.max_locals
 
             for i, arg in enumerate(args):
                 locals_[i] = arg
@@ -200,7 +203,7 @@ def manystep(
             return_type = str(method).split(")")[-1]
 
             if return_type == "I":
-                yield (pc + 1, after.push(SignSet.top()))
+                yield (pc + 1, after.push(domain.top()))
             elif return_type == "V":
                 yield (pc + 1, after)
                 
@@ -214,20 +217,20 @@ def manystep(
             values, after = state.pop(nargs + 1)
             receiver = values[0]
 
-            if 0 in receiver.signs:
+            if 0 in receiver.is_bottom:
                 yield "null pointer"
 
-            if 1 in receiver.signs:
+            if 1 in receiver.is_bottom:
                 return_type = str(method).split(")")[-1]
 
                 if return_type == "Z":
-                    yield (pc + 1, after.push(SignSet.from_sign("0+")))
+                    yield (pc + 1, after.push(domain.from_sign("0+")))
                 elif return_type == "I":
-                    yield (pc + 1, after.push(SignSet.top()))
+                    yield (pc + 1, after.push(domain.top()))
                 elif return_type == "V":
                     yield (pc + 1, after)
                 else:
-                    yield (pc + 1, after.push(SignSet.from_sign("0+")))
+                    yield (pc + 1, after.push(domain.from_sign("0+")))
             
         case _:
             raise NotImplementedError(f"Unsupported instruction {opr}")
@@ -237,24 +240,25 @@ def initialstate(
     bc: jpamb.Bytecode,
     methodid: jvm.AbsMethodID,
     inputs: jpamb.Input | None,
+    domain: type[chooseDomain] = Interval
 ) -> dict[PC, State]:
     method = bc.getmethod(methodid)
-    locals = [SignSet.bot()] * method.max_locals
+    locals = [domain.bot()] * method.max_locals
 
     if inputs is None:
         for i, p in enumerate(methodid.extension.params):
-            locals[i] = SignSet.top()
+            locals[i] = domain.top()
     else:
         for i, x in enumerate(inputs.values):
             match x:
                 case jpamb.case.Boolean(value=value):
-                    locals[i] = SignSet.abstract([StackInt(int(value))])
+                    locals[i] = domain.abstract([StackInt(int(value))])
                 case jpamb.case.Int(value=value):
-                    locals[i] = SignSet.abstract([StackInt(int(value))])
+                    locals[i] = domain.abstract([StackInt(int(value))])
                 case jpamb.case.Array():
-                    locals[i] = SignSet.from_sign("+")
+                    locals[i] = domain.from_sign("+")
                 case jpamb.case.String():
-                    locals[i] = SignSet.from_sign("+")
+                    locals[i] = domain.from_sign("+")
 
                 case _:
                     raise NotImplementedError(f"Unsupported value {x!r}")
@@ -268,13 +272,14 @@ class AbstractInterpreter:
     bc: jpamb.Bytecode
     worklist: deque[PC]
     states: dict[PC, State]
-
+    domain: type[chooseDomain] = Interval
+    #abstraction: abstraction
     @staticmethod
-    def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs):
-        states = initialstate(bc, methodid, inputs)
+    def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=Interval):
+        states = initialstate(bc, methodid, inputs, domain)
         worklist = deque(states.keys())
 
-        return AbstractInterpreter(bc, worklist, states)
+        return AbstractInterpreter(bc, worklist, states, domain)
 
     def step(self) -> tuple[PC, set[str]]:
         pc = self.worklist.popleft()
@@ -283,7 +288,7 @@ class AbstractInterpreter:
 
         finals = set()
 
-        for res in manystep(self.bc, pc, self.states[pc]):
+        for res in manystep(self.bc, pc, self.states[pc], self.domain):
             if isinstance(res, str):
                 finals.add(res)
             else:
@@ -337,6 +342,8 @@ def interpret():
 def analyse():
     """The static analysis"""
 
+    domain: type[chooseDomain] = Interval # or signset
+
     methodid = jpamb.getmethodid(
         "static",
         "1.0",
@@ -350,7 +357,7 @@ def analyse():
 
     steps = 300
 
-    ai = AbstractInterpreter.initial(bc, methodid, None)
+    ai = AbstractInterpreter.initial(bc, methodid, None, domain) #signset/interval
 
     final = set()
 

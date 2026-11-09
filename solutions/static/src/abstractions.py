@@ -130,6 +130,16 @@ class Abstraction(ABC):
     @abstractmethod
     def __contains__(self, value: jvms.StackValue) -> bool: ...
 
+class chooseDomain(Abstraction, Lattice):
+    def arithmetic(
+            self, other: Self, opr: jvm.BinaryOpr
+    ) -> tuple[Self, set[str]]: ... 
+
+    @abstractmethod
+    def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]: ...
+
+    def is_bottom(self) -> bool:
+        return self == type(self).bot()
 
 def is_galoi(a: set[jvms.StackValue], b: Abstraction):
     alpha_a = b.abstract(a)
@@ -154,7 +164,7 @@ def to_sign(value: jvms.StackValue) -> Sign:
 
 
 @dataclass(frozen=True, order=True)
-class SignSet(Abstraction, Lattice):
+class SignSet(chooseDomain):
     signs: frozenset[Sign]
 
     def __str__(self):
@@ -373,7 +383,7 @@ from typing import Self
 
 
 @dataclass(frozen=True)
-class Interval(Abstraction, Lattice):
+class Interval(chooseDomain):
     min: int | None
     max: int | None
 
@@ -410,11 +420,15 @@ class Interval(Abstraction, Lattice):
             raise NotImplementedError(f"Unsupported value {value!r}")
         
         return((self.min is None or self.min <= value.value) 
-               or (self.max is None or value.value <= self.max))
+               and (self.max is None or value.value <= self.max))
 
     @classmethod
     def top(cls) -> Self:
         return cls(None, None)
+
+    @classmethod
+    def bot(cls) -> Self:
+        return cls(1, 0)
 
     def __or__(self, other: "Interval") -> "Interval":
         if not isinstance(other, Interval):
