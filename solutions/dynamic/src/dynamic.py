@@ -346,4 +346,3 @@ def analyse():
                 print(f"{query};no")
             else:
                 print(f"{query};not-found")
-            
