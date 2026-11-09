@@ -448,7 +448,18 @@ class Interval(Abstraction, Lattice):
         return Interval(min_value,max_value)
 
     def __lt__(self, other: "Interval") -> bool:
-        raise NotImplementedError("TODO")
+        if not isinstance(other, Interval):
+            return NotImplemented
+        if other.min is not None:
+            if self.min is None or self.min < other.min:
+                return False
+
+        if other.max is not None:
+            if self.max is None or self.max > other.max:
+                return False
+        return self != other 
 
     def __gt__(self, other: "Interval") -> bool:
-        raise NotImplementedError("TODO")
+        if not isinstance(other, Interval):
+            return NotImplemented
+        return other < self
