@@ -205,6 +205,8 @@ class SignSet(chooseDomain):
 
     def arithmetic(self, other: "SignSet", opr: jvm.BinaryOpr) -> tuple[
         "SignSet", set[str]]:
+        if self.is_bottom() or other.is_bottom():
+            return self.bot(), set()
         match opr:
             case jvm.BinaryOpr.Add:
                 output = set()
@@ -477,3 +479,101 @@ class Interval(chooseDomain):
         if not isinstance(other, Interval):
             return NotImplemented
         return other < self
+
+    def is_bottom(self) -> bool:
+        return (
+            self.min is not None
+            and self.max is not None
+            and self.min > self.max
+        )
+
+    def arithmetic(self, other: Self, opr: jvm.BinaryOpr) -> tuple[Self, set[str]]:
+        """Arithmetic over mathematical integers; JVM overflow is not modeled."""
+        if self.is_bottom() or other.is_bottom():
+            return self.bot(), set()
+        match opr:
+            case jvm.BinaryOpr.Add:
+                lower = None if self.min is None or other.min is None else self.min + other.min
+                upper = None if self.max is None or other.max is None else self.max + other.max
+                return type(self)(lower, upper), set()
+            case jvm.BinaryOpr.Sub:
+                lower = None if self.min is None or other.max is None else self.min - other.max
+                upper = None if self.max is None or other.min is None else self.max - other.min
+                return type(self)(lower, upper), set()
+            case jvm.BinaryOpr.Mul:
+                if self == type(self)(0, 0) or other == type(self)(0, 0):
+                    return type(self)(0, 0), set()
+                # Infinite endpoints are safe here; neither interval is exactly zero.
+                a = float("-inf") if self.min is None else self.min
+                b = float("inf") if self.max is None else self.max
+                c = float("-inf") if other.min is None else other.min
+                d = float("inf") if other.max is None else other.max
+                def product(x, y):
+                    return 0 if x == 0 or y == 0 else x * y
+                products = [product(x, y) for x in (a, b) for y in (c, d)]
+                lo, hi = min(products), max(products)
+                return type(self)(None if lo == float("-inf") else lo,
+                                  None if hi == float("inf") else hi), set()
+            case jvm.BinaryOpr.Div | jvm.BinaryOpr.Rem:
+                errors = {"divide by zero"} if jvms.StackInt(0) in other else set()
+                if other == type(self)(0, 0):
+                    return self.bot(), errors
+                if opr == jvm.BinaryOpr.Rem:
+                    bound = None if other.min is None or other.max is None else max(abs(other.min), abs(other.max)) - 1
+                    lower = 0 if self.min is not None and self.min >= 0 else (None if bound is None else -bound)
+                    upper = 0 if self.max is not None and self.max <= 0 else bound
+                    return type(self)(lower, upper), errors
+                if any(x is None for x in (self.min, self.max, other.min, other.max)):
+                    return self.top(), errors
+                # Extremes occur at numerator endpoints and divisor endpoints
+                # or at the nonzero divisors closest to zero.
+                divisors = {other.min, other.max}
+                divisors.update(v for v in (-1, 1) if other.min <= v <= other.max)
+                divisors.discard(0)
+                def trunc_div(x, y):
+                    quotient = abs(x) // abs(y)
+                    return -quotient if (x < 0) != (y < 0) else quotient
+                results = [trunc_div(x, y) for x in (self.min, self.max) for y in divisors]
+                return type(self)(min(results), max(results)), errors
+            case _:
+                raise NotImplementedError(f"Unsupported interval operation {opr}")
+
+
+    def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]:
+        """Return the possible comparison outcomes for the two intervals."""
+        if self.is_bottom() or other.is_bottom():
+            return set()
+
+        lower = float("-inf") if self.min is None else self.min
+        upper = float("inf") if self.max is None else self.max
+        other_lower = float("-inf") if other.min is None else other.min
+        other_upper = float("inf") if other.max is None else other.max
+
+        match opr:
+            case jvm.CmpOpr.Lt:
+                possible_true = lower < other_upper
+                possible_false = upper >= other_lower
+            case jvm.CmpOpr.Le:
+                possible_true = lower <= other_upper
+                possible_false = upper > other_lower
+            case jvm.CmpOpr.Gt:
+                possible_true = upper > other_lower
+                possible_false = lower <= other_upper
+            case jvm.CmpOpr.Ge:
+                possible_true = upper >= other_lower
+                possible_false = lower < other_upper
+            case jvm.CmpOpr.Eq:
+                possible_true = max(lower, other_lower) <= min(upper, other_upper)
+                possible_false = not (lower == upper == other_lower == other_upper)
+            case jvm.CmpOpr.Ne:
+                possible_true = not (lower == upper == other_lower == other_upper)
+                possible_false = max(lower, other_lower) <= min(upper, other_upper)
+            case _:
+                raise NotImplementedError(f"Unsupported interval comparison {opr}")
+
+        outcomes = set()
+        if possible_true:
+            outcomes.add(True)
+        if possible_false:
+            outcomes.add(False)
+        return outcomes

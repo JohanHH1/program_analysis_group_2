@@ -59,6 +59,7 @@ def manystep(
     domain: type[chooseDomain] = Interval
 ) -> Iterable[tuple[PC, object] | str]:
     opr = bc[pc]
+    zero = domain.abstract([StackInt(0)])
     match opr:
         case jvm.Get(static=True, field=field):
             # Hack - Only handle the assertion case
@@ -101,7 +102,7 @@ def manystep(
             result, errors = v1.arithmetic(v2,op)
             for error in errors:
                 yield error
-            if domain.is_bottom:
+            if not result.is_bottom():
                 yield (pc+1, after.push(result))
 
         case jvm.Push(type=t, value=v):
@@ -118,40 +119,40 @@ def manystep(
 
         case jvm.NewArray(type=jvm.Int(), dim=1):
             [size],after = state.pop(1)
-            if -1 in size.is_bottom:
+            if True in size.compare(zero, jvm.CmpOpr.Lt):
                 yield "negative array size"
-            if 0 in size.is_bottom or 1 in size.is_bottom:
+            if True in size.compare(zero, jvm.CmpOpr.Ge):
                 reference = domain.from_sign("+")
                 yield (pc+1, after.push(reference))
 
         case jvm.ArrayStore(type=jvm.Int()):
             [reference, index, value], after = state.pop(3)
-            if not reference.is_bottom or not index.is_bottom or not value.is_bottom:
+            if reference.is_bottom() or index.is_bottom() or value.is_bottom():
                 return
-            if 0 in reference.is_bottom:
+            if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
-            if 1 in reference.is_bottom:
+            if True in reference.compare(zero, jvm.CmpOpr.Gt):
                 yield "out of bounds"
-                if 0 in index.is_bottom or 1 in index.is_bottom:
+                if True in index.compare(zero, jvm.CmpOpr.Ge):
                     yield (pc+1,after)
 
         case jvm.ArrayLength():
             [reference], after = state.pop(1)
-            if 0 in reference.is_bottom:
+            if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
-            if 1 in reference.is_bottom:
+            if True in reference.compare(zero, jvm.CmpOpr.Gt):
                 length = domain.from_sign("0+")
                 yield (pc+1, after.push(length))
 
         case jvm.ArrayLoad(type=jvm.Int() | jvm.Char()):
             [reference, index], after = state.pop(2)
-            if not reference.is_bottom or not index.is_bottom:
+            if reference.is_bottom() or index.is_bottom():
                 return
-            if 0 in reference.is_bottom:
+            if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
-            if 1 in reference.is_bottom:
+            if True in reference.compare(zero, jvm.CmpOpr.Gt):
                 yield "out of bounds"
-                if 0 in index.is_bottom or 1 in index.is_bottom:
+                if True in index.compare(zero, jvm.CmpOpr.Ge):
                     yield(pc+1,after.push(domain.top()))
         case jvm.Incr(index=i, amount=amount):
             value = state.load(i)
@@ -159,7 +160,7 @@ def manystep(
             result, errors = value.arithmetic(increment, jvm.BinaryOpr.Add)
             for error in errors:
                 yield error
-            if result.is_bottom:
+            if not result.is_bottom():
                 yield (pc+1, state.store(i,result))
 
         case jvm.Dup(words=1):
@@ -217,10 +218,10 @@ def manystep(
             values, after = state.pop(nargs + 1)
             receiver = values[0]
 
-            if 0 in receiver.is_bottom:
+            if True in receiver.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
 
-            if 1 in receiver.is_bottom:
+            if True in receiver.compare(zero, jvm.CmpOpr.Gt):
                 return_type = str(method).split(")")[-1]
 
                 if return_type == "Z":
