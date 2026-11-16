@@ -7,4 +7,3 @@ src/static.egg-info/dependency_links.txt
 src/static.egg-info/entry_points.txt
 src/static.egg-info/requires.txt
 src/static.egg-info/top_level.txt
-tests/test_abstractions.py

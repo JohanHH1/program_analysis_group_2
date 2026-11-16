@@ -105,6 +105,13 @@ def manystep(
             if not result.is_bottom():
                 yield (pc+1, after.push(result))
 
+        case jvm.Negate(type=jvm.Int()):
+            [value], after = state.pop(1)
+            result, errors = zero.arithmetic(value, jvm.BinaryOpr.Sub)
+            yield from errors
+            if not result.is_bottom():
+                yield (pc + 1, after.push(result))
+
         case jvm.Push(type=t, value=v):
             if isinstance(t, jvm.Int):
                 value = domain.abstract([StackInt(v)])
