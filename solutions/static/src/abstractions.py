@@ -131,6 +131,11 @@ class Abstraction(ABC):
     def __contains__(self, value: jvms.StackValue) -> bool: ...
 
 class chooseDomain(Abstraction, Lattice):
+    @classmethod
+    @abstractmethod
+    def from_sign(cls, code: str) -> Self: ...
+
+    @abstractmethod
     def arithmetic(
             self, other: Self, opr: jvm.BinaryOpr
     ) -> tuple[Self, set[str]]: ... 
@@ -395,6 +400,15 @@ class Interval(chooseDomain):
     def __sexpr__(self):
         return str(self)
 
+    @classmethod
+    def from_sign(cls, code: str) -> Self:
+        """Return the interval hull of the requested negative/zero/positive values."""
+        if not any(sign in code for sign in "-0+"):
+            return cls.bot()
+        lower = None if "-" in code else (0 if "0" in code else 1)
+        upper = None if "+" in code else (0 if "0" in code else -1)
+        return cls(lower, upper)
+
     # this function returns the interval that safely represents all of them
     @classmethod
     def abstract(cls, values: Iterable[jvms.StackValue]) -> Self:
@@ -435,6 +449,10 @@ class Interval(chooseDomain):
     def __or__(self, other: "Interval") -> "Interval":
         if not isinstance(other, Interval):
             return NotImplemented
+        if self.is_bottom():
+            return other
+        if other.is_bottom():
+            return self
         if self.min is None or other.min is None:
             min_value = None
         else:
@@ -448,6 +466,8 @@ class Interval(chooseDomain):
     def __and__(self, other: "Interval") -> "Interval":
         if not isinstance(other, Interval):
             return NotImplemented
+        if self.is_bottom() or other.is_bottom():
+            return self.bot()
         if self.min is None:
             min_value = other.min
         elif other.min is None:
@@ -461,11 +481,16 @@ class Interval(chooseDomain):
             max_value = self.max
         else:
             max_value = min(self.max, other.max)
-        return Interval(min_value,max_value)
+        result = Interval(min_value, max_value)
+        return self.bot() if result.is_bottom() else result
 
     def __lt__(self, other: "Interval") -> bool:
         if not isinstance(other, Interval):
             return NotImplemented
+        if self.is_bottom():
+            return not other.is_bottom()
+        if other.is_bottom():
+            return False
         if other.min is not None:
             if self.min is None or self.min < other.min:
                 return False
