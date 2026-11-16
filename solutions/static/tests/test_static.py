@@ -1,0 +1,97 @@
+import abstractions as ab
+import pytest
+from nab_example import run_example
+from static import State, selected_domain
+
+import jvm
+import sexpr
+from jvm.state import StackInt
+
+DOMAINS = [ab.SignSet, ab.Interval, ab.SignInterval]
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_nab_example_uses_equal_branch_refinement_for_all_domains(domain):
+    outcomes, value = run_example(domain)
+    if domain is ab.SignInterval:
+        assert outcomes == {"ok"}
+        assert value == domain.abstract([StackInt(1)])
+    else:
+        assert outcomes == {"assertion error", "ok"}
+        assert value.compare(domain.abstract([StackInt(1)]), jvm.CmpOpr.Eq) == {True, False}
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_zero_branch_refines_loaded_local_and_its_stack_alias(domain):
+    value = domain.abstract([StackInt(-1), StackInt(0), StackInt(1)])
+    zero = domain.abstract([StackInt(0)])
+    before = State((value,), ()).push(value, 0).push(value, 0)
+    [tested], after = before.pop()
+    refined = after.assume(tested, zero, jvm.CmpOpr.Eq, True, 0)
+    assert refined.locals == (zero,)
+    assert refined.stack == (zero,)
+    assert refined.origins == (0,)
+
+
+@pytest.mark.parametrize("domain", DOMAINS)
+def test_store_invalidates_old_stack_provenance(domain):
+    old = domain.abstract([StackInt(-1)])
+    new = domain.abstract([StackInt(1)])
+    zero = domain.abstract([StackInt(0)])
+    loaded = State((old,), ()).push(old, 0)
+    stored = loaded.store(0, new)
+    assert stored.origins == (None,)
+    [tested], after = stored.pop()
+    refined = after.assume(tested, zero, jvm.CmpOpr.Lt, True, stored.origins[-1])
+    assert refined.locals == (new,)
+
+
+def test_join_discards_disagreeing_origins():
+    value = ab.SignInterval.top()
+    left = State((value, value), ()).push(value, 0)
+    right = State((value, value), ()).push(value, 1)
+    assert (left | right).origins == (None,)
+
+
+def test_unrelated_equal_locals_are_not_refined():
+    value = ab.SignInterval.top()
+    zero = ab.SignInterval.abstract([StackInt(0)])
+    after = State((value, value), ())
+    narrowed = after.assume(value, zero, jvm.CmpOpr.Eq, True, 0)
+    assert narrowed.locals == (zero, value)
+
+
+def test_comparing_two_loads_of_the_same_local_is_reflexive():
+    value = ab.SignInterval.top()
+    state = State((value,), ())
+    assert state.assume(value, value, jvm.CmpOpr.Lt, True, 0, 0) is None
+    assert state.assume(value, value, jvm.CmpOpr.Eq, False, 0, 0) is None
+    assert state.assume(value, value, jvm.CmpOpr.Eq, True, 0, 0) == state
+
+
+def test_trace_hides_provenance_metadata():
+    value = ab.SignInterval.abstract([StackInt(3)])
+    state = State((value,), ()).push(value, 0)
+    trace = sexpr.pretty(sexpr.sexpr(state))
+    assert "locals" in trace and "stack" in trace
+    assert "origins" not in trace
+    assert "{+}@3:3" in trace
+
+
+@pytest.mark.parametrize("name, domain", [
+    ("sign", ab.SignSet), ("interval", ab.Interval), ("combined", ab.SignInterval),
+])
+def test_domain_selection(monkeypatch, name, domain):
+    monkeypatch.setenv("JPAMB_DOMAIN", name)
+    assert selected_domain() is domain
+
+
+def test_default_domain_is_combined(monkeypatch):
+    monkeypatch.delenv("JPAMB_DOMAIN", raising=False)
+    assert selected_domain() is ab.SignInterval
+
+
+def test_invalid_domain_has_a_clear_error(monkeypatch):
+    monkeypatch.setenv("JPAMB_DOMAIN", "unknown")
+    with pytest.raises(ValueError, match="sign, interval, or combined"):
+        selected_domain()
