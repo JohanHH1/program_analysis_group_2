@@ -424,16 +424,13 @@ def analyse():
     suite, eff = jpamb.setup()
     bc = jpamb.Bytecode(suite, eff, {})
 
-    steps = 300
-
     ai = AbstractInterpreter.initial(bc, methodid, None, domain) #signset/interval
 
     final = set()
 
-    while steps > 0 and ai.worklist:
+    while ai.worklist:
         _pc, finals = ai.step()
         final |= finals
-        steps -= 1
 
     if not final and not ai.worklist:
         final.add("*")
