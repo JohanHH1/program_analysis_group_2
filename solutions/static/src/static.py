@@ -1,25 +1,52 @@
+import os
 import sys
 from collections import deque
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from abstractions import SignSet
-from abstractions import Interval
-from abstractions import chooseDomain
+from abstractions import (
+    Interval,
+    SignInterval,
+    SignSet,
+    chooseDomain,
+    reverse_comparison,
+)
 
 import jpamb
 import sexpr
 from jpamb import jvm
 from jvm.state import PC, StackInt
 
+
+def selected_domain() -> type[chooseDomain]:
+    """Use the same domain for analysis and traces, including JPAMB subprocesses."""
+    name = os.environ.get("JPAMB_DOMAIN", "combined").lower()
+    domains = {"sign": SignSet, "interval": Interval, "combined": SignInterval}
+    if name not in domains:
+        raise ValueError("JPAMB_DOMAIN must be sign, interval, or combined")
+    return domains[name]
+
+
 @dataclass(frozen=True)
 class State(sexpr.AsSExpr):
     locals: tuple[chooseDomain, ...]
     stack: tuple[chooseDomain, ...]
+    origins: tuple[int | None, ...] = field(default=(), repr=False)
 
     def __post_init__(self):
         assert isinstance(self.locals, tuple)
         assert isinstance(self.stack, tuple)
+        if not self.origins:
+            object.__setattr__(self, "origins", (None,) * len(self.stack))
+        assert len(self.origins) == len(self.stack)
+
+    def __sexpr__(self):
+        # Origins are internal metadata; keep the existing locals/stack trace format.
+        return [
+            sexpr.item("state"),
+            sexpr.option("locals", sexpr.sexpr(self.locals)),
+            sexpr.option("stack", sexpr.sexpr(self.stack)),
+        ]
 
     def __str__(self):
         return f"{', '.join(map(str, self.locals))}/{':'.join(map(str, self.stack))}"
@@ -32,14 +59,17 @@ class State(sexpr.AsSExpr):
         return State(
             tuple(s1 | s2 for s1, s2 in zip(self.locals, other.locals)),
             tuple(s1 | s2 for s1, s2 in zip(self.stack, other.stack)),
+            tuple(a if a == b else None for a, b in zip(self.origins, other.origins)),
         )
 
-    def push(self, value: chooseDomain):
-        assert isinstance(value, chooseDomain), f"Expected sign set but got {value}"
-        return State(self.locals, self.stack + (value,))
+    def push(self, value: chooseDomain, origin: int | None = None):
+        assert isinstance(value, chooseDomain), f"Expected abstract value but got {value}"
+        return State(self.locals, self.stack + (value,), self.origins + (origin,))
 
     def pop(self, number=1):
-        return self.stack[-number:], State(self.locals, self.stack[:-number])
+        return self.stack[-number:], State(
+            self.locals, self.stack[:-number], self.origins[:-number]
+        )
 
     def load(self, index):
         return self.locals[index]
@@ -48,15 +78,48 @@ class State(sexpr.AsSExpr):
         return State(
             tuple(self.locals[:index]) + (value,) + tuple(self.locals[index + 1 :]),
             self.stack,
+            # A stack copy of the OLD local must not refine its NEW value.
+            tuple(None if origin == index else origin for origin in self.origins),
         )
 
-#abstraction class der kan kender forskel på de to ting
+    def refine_local(self, index: int, value: chooseDomain):
+        value = self.locals[index] & value
+        if value.is_bottom():
+            return None
+        return State(
+            self.locals[:index] + (value,) + self.locals[index + 1:],
+            tuple(
+                current & value if origin == index else current
+                for current, origin in zip(self.stack, self.origins)
+            ),
+            self.origins,
+        )
+
+    def assume(self, left, right, op, truth, left_origin=None, right_origin=None):
+        """Refine locals on one edge, using load provenance rather than value equality."""
+        if left_origin is not None and left_origin == right_origin:
+            reflexive = op in (jvm.CmpOpr.Eq, jvm.CmpOpr.Le, jvm.CmpOpr.Ge)
+            if truth != reflexive:
+                return None
+
+        narrowed_left = left.assume(right, op, truth)
+        narrowed_right = right.assume(narrowed_left, reverse_comparison(op), truth)
+        if narrowed_left.is_bottom() or narrowed_right.is_bottom():
+            return None
+
+        after = self
+        for origin, value in ((left_origin, narrowed_left), (right_origin, narrowed_right)):
+            if origin is not None:
+                after = after.refine_local(origin, value)
+                if after is None:
+                    return None
+        return after
 
 def manystep(
     bc: jpamb.Bytecode,
     pc: PC,
     state: State,
-    domain: type[chooseDomain] = Interval
+    domain: type[chooseDomain] = SignInterval
 ) -> Iterable[tuple[PC, object] | str]:
     opr = bc[pc]
     zero = domain.abstract([StackInt(0)])
@@ -71,28 +134,25 @@ def manystep(
             yield (pc + 1, state.push(va))
 
         case jvm.Ifz(condition=op, target=target):
+            origin = state.origins[-1]
             [val], after = state.pop(1)
 
-            for res in domain.compare(val, domain.abstract([StackInt(0)]), op):
-                match res:
-                    case True:
-                        yield (pc % target, after)
-                    case False:
-                        yield (pc + 1, after)
-                    case err:
-                        yield err
+            for res in val.compare(zero, op):
+                refined = after.assume(val, zero, op, res, origin)
+                if refined is not None:
+                    yield (pc % target if res else pc + 1, refined)
 
         case jvm.If(condition=op, target=target):
+            left_origin, right_origin = state.origins[-2:]
             [v1,v2], after = state.pop(2)
             for res in v1.compare(v2,op):
-                if res:
-                    yield(pc % target, after)
-                else:
-                    yield(pc+1, after)
+                refined = after.assume(v1, v2, op, res, left_origin, right_origin)
+                if refined is not None:
+                    yield (pc % target if res else pc + 1, refined)
 
         case jvm.Load(index=i):
             va = state.load(i)
-            yield (pc + 1, state.push(va))
+            yield (pc + 1, state.push(va, i))
 
         case jvm.Goto(target=t):
             yield (pc % t, state)
@@ -172,7 +232,7 @@ def manystep(
 
         case jvm.Dup(words=1):
             value = state.stack[-1]
-            yield (pc+1, state.push(value))
+            yield (pc+1, state.push(value, state.origins[-1]))
         
         case jvm.Return(type=None):
             yield "ok"
@@ -248,7 +308,7 @@ def initialstate(
     bc: jpamb.Bytecode,
     methodid: jvm.AbsMethodID,
     inputs: jpamb.Input | None,
-    domain: type[chooseDomain] = Interval
+    domain: type[chooseDomain] = SignInterval
 ) -> dict[PC, State]:
     method = bc.getmethod(methodid)
     locals = [domain.bot()] * method.max_locals
@@ -280,10 +340,10 @@ class AbstractInterpreter:
     bc: jpamb.Bytecode
     worklist: deque[PC]
     states: dict[PC, State]
-    domain: type[chooseDomain] = Interval
+    domain: type[chooseDomain] = SignInterval
     #abstraction: abstraction
     @staticmethod
-    def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=Interval):
+    def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=SignInterval):
         states = initialstate(bc, methodid, inputs, domain)
         worklist = deque(states.keys())
 
@@ -316,17 +376,18 @@ class AbstractInterpreter:
 
 def interpret():
     """The static analysis"""
+    domain = selected_domain()
     methodid, input, steps = jpamb.getcase(
         "static",
         "1.0",
         "super duper cool gruppen",
-        ["static", "python"],
+        ["static", "python", domain.__name__],
         for_science=True,
     )
     suite, eff = jpamb.setup()
     bc = jpamb.Bytecode(suite, eff, {})
 
-    ai = AbstractInterpreter.initial(bc, methodid, input)
+    ai = AbstractInterpreter.initial(bc, methodid, input, domain)
 
     x = jpamb.emit_init(ai.states)
 
@@ -350,13 +411,13 @@ def interpret():
 def analyse():
     """The static analysis"""
 
-    domain: type[chooseDomain] = Interval # or signset
+    domain = selected_domain()
 
     methodid = jpamb.getmethodid(
         "static",
         "1.0",
         "super duper cool gruppen",
-        ["static", "python"],
+        ["static", "python", domain.__name__],
         for_science=True,
     )
 
