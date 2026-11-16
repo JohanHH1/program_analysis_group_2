@@ -10,6 +10,76 @@ import tree_sitter_java
 
 import jpamb
 
+JAVA_LANGUAGE = tree_sitter.Language(tree_sitter_java.language())
+
+# visist every node in the tree, depth-first search
+def _walk(node):
+    yield node
+    for child in node.named_children:
+        yield from _walk(child)
+
+def extract_array_lengths(source):
+    #What arrays are declared, and how long are they?
+
+    # Convert the Java source into a Tree-sitter syntax tree
+    parser = tree_sitter.Parser(JAVA_LANGUAGE)
+    source_bytes = source.encode() if isinstance(source, str) else source
+    tree = parser.parse(source_bytes)
+    array_lengths = {}
+
+    #seach every node
+    for node in _walk(tree.root_node):
+        # looks fo declarations:
+        # int[] values = {10, 20, 30};
+        if node.type != "variable_declarator":
+            continue
+
+        array_name_node = node.child_by_field_name("name")
+        array_value_node = node.child_by_field_name("value")
+
+        # Ignore non-array declarations and arrays whose value is unknown.
+        if array_name_node is None:
+            continue
+        if array_value_node is None:
+            continue
+        if array_value_node.type != "array_initializer":
+            continue
+
+        array_name = array_name_node.text.decode()
+        array_length = len(array_value_node.named_children)
+
+        array_lengths[array_name] = array_length
+
+    return array_lengths
+
+
+def allowed_index_range(array_length):
+    """Return the valid zero-based indexes for an array length."""
+    return range(array_length)
+
+def extract_array_accesses(body):
+    # what to search for (AST nodes of type array_access (values[index])):
+        array_q = tree_sitter.Query(JAVA_LANGUAGE, "(array_access) @array",)
+    
+        # array_captures: "array": [node1, node2, ...]
+        array_captures = tree_sitter.QueryCursor(array_q).captures(body)
+
+        accesses = []
+    
+        for node in array_captures.get("array", []):
+            array_node = node.child_by_field_name("array")
+            index_node = node.child_by_field_name("index")
+
+            accesses.append(
+                {
+                    "array": array_node.text.decode(),
+                    "index": index_node.text.decode(),
+                    "start": node.start_point,
+                    "end": node.end_point,
+                }
+            )    
+
+        return accesses
 
 def main():
     methodid = jpamb.getmethodid(
@@ -108,14 +178,19 @@ def main():
 
     # looks in cases/jpamb/cases/Arrays.java
 
-    # what to search for (AST nodes of type array_access (values[index])):
-    array_q = tree_sitter.Query(JAVA_LANGUAGE, """(array_access) @array""",)
+    array_accesss = extract_array_accesses(body)
 
-    # array_captures: "array": [node1, node2, ...]
-    array_captures = tree_sitter.QueryCursor(array_q).captures(body)
+    for access in array_accesss:
+        print(
+        f"array access: {access['array']} "
+        f"[{access['index']}] "
+        f"line {access['start'].row + 1}, "
+        f"column {access['start'].column + 1}",
+        file=sys.stderr,
+    )
 
     # array_found (bool) - true if atleast one arrayaccess
-    array_found = bool(array_captures.get("array"))
+    array_found = bool(array_accesss)
 
     if array_found:
         #log.debug("Found array access")
@@ -124,6 +199,7 @@ def main():
     else:
         log.debug("No array access")
         print("out of bounds;not-found")
+
 
     assert_q = tree_sitter.Query(JAVA_LANGUAGE, """(assert_statement) @assert""")
 
