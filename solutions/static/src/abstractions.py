@@ -7,6 +7,29 @@ import jvm
 import jvm.state as jvms
 
 
+def negate_comparison(opr: jvm.CmpOpr) -> jvm.CmpOpr:
+    return {
+        jvm.CmpOpr.Eq: jvm.CmpOpr.Ne,
+        jvm.CmpOpr.Ne: jvm.CmpOpr.Eq,
+        jvm.CmpOpr.Lt: jvm.CmpOpr.Ge,
+        jvm.CmpOpr.Le: jvm.CmpOpr.Gt,
+        jvm.CmpOpr.Gt: jvm.CmpOpr.Le,
+        jvm.CmpOpr.Ge: jvm.CmpOpr.Lt,
+    }[opr]
+
+
+def reverse_comparison(opr: jvm.CmpOpr) -> jvm.CmpOpr:
+    """Swap comparison operands: x < y becomes y > x."""
+    return {
+        jvm.CmpOpr.Eq: jvm.CmpOpr.Eq,
+        jvm.CmpOpr.Ne: jvm.CmpOpr.Ne,
+        jvm.CmpOpr.Lt: jvm.CmpOpr.Gt,
+        jvm.CmpOpr.Le: jvm.CmpOpr.Ge,
+        jvm.CmpOpr.Gt: jvm.CmpOpr.Lt,
+        jvm.CmpOpr.Ge: jvm.CmpOpr.Le,
+    }[opr]
+
+
 class Poset(ABC):
     @abstractmethod
     def __eq__(self, other: Self) -> bool: ...
@@ -130,6 +153,26 @@ class Abstraction(ABC):
     @abstractmethod
     def __contains__(self, value: jvms.StackValue) -> bool: ...
 
+class chooseDomain(Abstraction, Lattice):
+    @classmethod
+    @abstractmethod
+    def from_sign(cls, code: str) -> Self: ...
+
+    @abstractmethod
+    def arithmetic(
+            self, other: Self, opr: jvm.BinaryOpr
+    ) -> tuple[Self, set[str]]: ... 
+
+    @abstractmethod
+    def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]: ...
+
+    @abstractmethod
+    def assume(self, other: Self, opr: jvm.CmpOpr, truth: bool = True) -> Self:
+        """Keep values that can satisfy this branch's comparison."""
+        ...
+
+    def is_bottom(self) -> bool:
+        return self == type(self).bot()
 
 def is_galoi(a: set[jvms.StackValue], b: Abstraction):
     alpha_a = b.abstract(a)
@@ -154,7 +197,7 @@ def to_sign(value: jvms.StackValue) -> Sign:
 
 
 @dataclass(frozen=True, order=True)
-class SignSet(Abstraction, Lattice):
+class SignSet(chooseDomain):
     signs: frozenset[Sign]
 
     def __str__(self):
@@ -193,8 +236,16 @@ class SignSet(Abstraction, Lattice):
 
         return SignSet(self.signs & other.signs)
 
+    def assume(self, other: Self, opr: jvm.CmpOpr, truth: bool = True) -> Self:
+        return type(self)(frozenset(
+            sign for sign in self.signs
+            if truth in type(self)(frozenset([sign])).compare(other, opr)
+        ))
+
     def arithmetic(self, other: "SignSet", opr: jvm.BinaryOpr) -> tuple[
         "SignSet", set[str]]:
+        if self.is_bottom() or other.is_bottom():
+            return self.bot(), set()
         match opr:
             case jvm.BinaryOpr.Add:
                 output = set()
@@ -373,7 +424,7 @@ from typing import Self
 
 
 @dataclass(frozen=True)
-class Interval(Abstraction, Lattice):
+class Interval(chooseDomain):
     min: int | None
     max: int | None
 
@@ -382,6 +433,15 @@ class Interval(Abstraction, Lattice):
 
     def __sexpr__(self):
         return str(self)
+
+    @classmethod
+    def from_sign(cls, code: str) -> Self:
+        """Return the interval hull of the requested negative/zero/positive values."""
+        if not any(sign in code for sign in "-0+"):
+            return cls.bot()
+        lower = None if "-" in code else (0 if "0" in code else 1)
+        upper = None if "+" in code else (0 if "0" in code else -1)
+        return cls(lower, upper)
 
     # this function returns the interval that safely represents all of them
     @classmethod
@@ -410,15 +470,23 @@ class Interval(Abstraction, Lattice):
             raise NotImplementedError(f"Unsupported value {value!r}")
         
         return((self.min is None or self.min <= value.value) 
-               or (self.max is None or value.value <= self.max))
+               and (self.max is None or value.value <= self.max))
 
     @classmethod
     def top(cls) -> Self:
         return cls(None, None)
 
+    @classmethod
+    def bot(cls) -> Self:
+        return cls(1, 0)
+
     def __or__(self, other: "Interval") -> "Interval":
         if not isinstance(other, Interval):
             return NotImplemented
+        if self.is_bottom():
+            return other
+        if other.is_bottom():
+            return self
         if self.min is None or other.min is None:
             min_value = None
         else:
@@ -432,6 +500,8 @@ class Interval(Abstraction, Lattice):
     def __and__(self, other: "Interval") -> "Interval":
         if not isinstance(other, Interval):
             return NotImplemented
+        if self.is_bottom() or other.is_bottom():
+            return self.bot()
         if self.min is None:
             min_value = other.min
         elif other.min is None:
@@ -445,11 +515,16 @@ class Interval(Abstraction, Lattice):
             max_value = self.max
         else:
             max_value = min(self.max, other.max)
-        return Interval(min_value,max_value)
+        result = Interval(min_value, max_value)
+        return self.bot() if result.is_bottom() else result
 
     def __lt__(self, other: "Interval") -> bool:
         if not isinstance(other, Interval):
             return NotImplemented
+        if self.is_bottom():
+            return not other.is_bottom()
+        if other.is_bottom():
+            return False
         if other.min is not None:
             if self.min is None or self.min < other.min:
                 return False
@@ -463,3 +538,249 @@ class Interval(Abstraction, Lattice):
         if not isinstance(other, Interval):
             return NotImplemented
         return other < self
+
+    def is_bottom(self) -> bool:
+        return (
+            self.min is not None
+            and self.max is not None
+            and self.min > self.max
+        )
+
+    def assume(self, other: Self, opr: jvm.CmpOpr, truth: bool = True) -> Self:
+        if self.is_bottom() or other.is_bottom():
+            return self.bot()
+        if not truth:
+            opr = negate_comparison(opr)
+        match opr:
+            case jvm.CmpOpr.Eq:
+                return self & other
+            case jvm.CmpOpr.Ne:
+                # One interval cannot represent a hole strictly inside its bounds.
+                if other.min is None or other.min != other.max:
+                    return self
+                excluded = other.min
+                if self.min == self.max == excluded:
+                    return self.bot()
+                if self.min == excluded:
+                    return type(self)(excluded + 1, self.max)
+                if self.max == excluded:
+                    return type(self)(self.min, excluded - 1)
+                return self
+            case jvm.CmpOpr.Lt:
+                upper = None if other.max is None else other.max - 1
+                return self & type(self)(None, upper)
+            case jvm.CmpOpr.Le:
+                return self & type(self)(None, other.max)
+            case jvm.CmpOpr.Gt:
+                lower = None if other.min is None else other.min + 1
+                return self & type(self)(lower, None)
+            case jvm.CmpOpr.Ge:
+                return self & type(self)(other.min, None)
+            case _:
+                raise NotImplementedError(f"Unsupported interval assumption {opr}")
+
+    def arithmetic(self, other: Self, opr: jvm.BinaryOpr) -> tuple[Self, set[str]]:
+        """Arithmetic over mathematical integers; JVM overflow is not modeled."""
+        if self.is_bottom() or other.is_bottom():
+            return self.bot(), set()
+        match opr:
+            case jvm.BinaryOpr.Add:
+                lower = None if self.min is None or other.min is None else self.min + other.min
+                upper = None if self.max is None or other.max is None else self.max + other.max
+                return type(self)(lower, upper), set()
+            case jvm.BinaryOpr.Sub:
+                lower = None if self.min is None or other.max is None else self.min - other.max
+                upper = None if self.max is None or other.min is None else self.max - other.min
+                return type(self)(lower, upper), set()
+            case jvm.BinaryOpr.Mul:
+                if self == type(self)(0, 0) or other == type(self)(0, 0):
+                    return type(self)(0, 0), set()
+                # Infinite endpoints are safe here; neither interval is exactly zero.
+                a = float("-inf") if self.min is None else self.min
+                b = float("inf") if self.max is None else self.max
+                c = float("-inf") if other.min is None else other.min
+                d = float("inf") if other.max is None else other.max
+                def product(x, y):
+                    return 0 if x == 0 or y == 0 else x * y
+                products = [product(x, y) for x in (a, b) for y in (c, d)]
+                lo, hi = min(products), max(products)
+                return type(self)(None if lo == float("-inf") else lo,
+                                  None if hi == float("inf") else hi), set()
+            case jvm.BinaryOpr.Div | jvm.BinaryOpr.Rem:
+                errors = {"divide by zero"} if jvms.StackInt(0) in other else set()
+                if other == type(self)(0, 0):
+                    return self.bot(), errors
+                if opr == jvm.BinaryOpr.Rem:
+                    bound = None if other.min is None or other.max is None else max(abs(other.min), abs(other.max)) - 1
+                    lower = 0 if self.min is not None and self.min >= 0 else (None if bound is None else -bound)
+                    upper = 0 if self.max is not None and self.max <= 0 else bound
+                    return type(self)(lower, upper), errors
+                if any(x is None for x in (self.min, self.max, other.min, other.max)):
+                    return self.top(), errors
+                # Extremes occur at numerator endpoints and divisor endpoints
+                # or at the nonzero divisors closest to zero.
+                divisors = {other.min, other.max}
+                divisors.update(v for v in (-1, 1) if other.min <= v <= other.max)
+                divisors.discard(0)
+                def trunc_div(x, y):
+                    quotient = abs(x) // abs(y)
+                    return -quotient if (x < 0) != (y < 0) else quotient
+                results = [trunc_div(x, y) for x in (self.min, self.max) for y in divisors]
+                return type(self)(min(results), max(results)), errors
+            case _:
+                raise NotImplementedError(f"Unsupported interval operation {opr}")
+
+
+    def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]:
+        """Return the possible comparison outcomes for the two intervals."""
+        if self.is_bottom() or other.is_bottom():
+            return set()
+
+        lower = float("-inf") if self.min is None else self.min
+        upper = float("inf") if self.max is None else self.max
+        other_lower = float("-inf") if other.min is None else other.min
+        other_upper = float("inf") if other.max is None else other.max
+
+        match opr:
+            case jvm.CmpOpr.Lt:
+                possible_true = lower < other_upper
+                possible_false = upper >= other_lower
+            case jvm.CmpOpr.Le:
+                possible_true = lower <= other_upper
+                possible_false = upper > other_lower
+            case jvm.CmpOpr.Gt:
+                possible_true = upper > other_lower
+                possible_false = lower <= other_upper
+            case jvm.CmpOpr.Ge:
+                possible_true = upper >= other_lower
+                possible_false = lower < other_upper
+            case jvm.CmpOpr.Eq:
+                possible_true = max(lower, other_lower) <= min(upper, other_upper)
+                possible_false = not (lower == upper == other_lower == other_upper)
+            case jvm.CmpOpr.Ne:
+                possible_true = not (lower == upper == other_lower == other_upper)
+                possible_false = max(lower, other_lower) <= min(upper, other_upper)
+            case _:
+                raise NotImplementedError(f"Unsupported interval comparison {opr}")
+
+        outcomes = set()
+        if possible_true:
+            outcomes.add(True)
+        if possible_false:
+            outcomes.add(False)
+        return outcomes
+
+
+@dataclass(frozen=True)
+class SignInterval(chooseDomain):
+    """Reduced product: each integer must satisfy BOTH components.
+    """
+
+    sign: SignSet
+    interval: Interval
+
+    def __post_init__(self):
+        sign, interval = self._reduce(self.sign, self.interval)
+        object.__setattr__(self, "sign", sign)
+        object.__setattr__(self, "interval", interval)
+
+    @staticmethod
+    def _reduce(sign: SignSet, interval: Interval) -> tuple[SignSet, Interval]:
+        if sign.is_bottom() or interval.is_bottom():
+            return SignSet.bot(), Interval.bot()
+
+        # Interval -> sign: discard signs with no values inside the interval.
+        possible = set()
+        if interval.min is None or interval.min < 0:
+            possible.add(-1)
+        if jvms.StackInt(0) in interval:
+            possible.add(0)
+        if interval.max is None or interval.max > 0:
+            possible.add(1)
+        sign = SignSet(frozenset(sign.signs & possible))
+        if sign.is_bottom():
+            return SignSet.bot(), Interval.bot()
+
+        # Sign -> interval: tighten endpoints; e.g. {+} with [0, 7] gives [1, 7].
+        # A missing interior zero stays represented by the sign component.
+        code = "".join(c for c, s in zip("-0+", (-1, 0, 1)) if s in sign.signs)
+        interval = interval & Interval.from_sign(code)
+        return sign, interval
+
+    def reduce(self) -> Self:
+        """Return a normalized pair (all instances are already reduced)."""
+        return type(self)(self.sign, self.interval)
+
+    def __str__(self):
+        return f"{self.sign}@{self.interval}"
+
+    def __sexpr__(self):
+        return str(self)
+
+    @classmethod
+    def abstract(cls, values: Iterable[jvms.StackValue]) -> Self:
+        values = tuple(values)  # Both abstractions must see generator inputs.
+        return cls(SignSet.abstract(values), Interval.abstract(values))
+
+    @classmethod
+    def top(cls) -> Self:
+        return cls(SignSet.top(), Interval.top())
+
+    @classmethod
+    def bot(cls) -> Self:
+        return cls(SignSet.bot(), Interval.bot())
+
+    @classmethod
+    def from_sign(cls, code: str) -> Self:
+        return cls(SignSet.from_sign(code), Interval.from_sign(code))
+
+    def is_bottom(self) -> bool:
+        return self.sign.is_bottom()  # Reduction synchronizes both bottoms.
+
+    def __contains__(self, value: jvms.StackValue) -> bool:
+        return value in self.sign and value in self.interval
+
+    def __or__(self, other: Self) -> Self:
+        if not isinstance(other, SignInterval):
+            return NotImplemented
+        return type(self)(self.sign | other.sign, self.interval | other.interval)
+
+    def __and__(self, other: Self) -> Self:
+        if not isinstance(other, SignInterval):
+            return NotImplemented
+        return type(self)(self.sign & other.sign, self.interval & other.interval)
+
+    def __lt__(self, other: Self) -> bool:
+        if not isinstance(other, SignInterval):
+            return NotImplemented
+        return (
+            self != other
+            and self.sign.signs <= other.sign.signs
+            and self.interval <= other.interval
+        )
+
+    def __gt__(self, other: Self) -> bool:
+        if not isinstance(other, SignInterval):
+            return NotImplemented
+        return other < self
+
+    def arithmetic(self, other: Self, opr: jvm.BinaryOpr) -> tuple[Self, set[str]]:
+        if self.is_bottom() or other.is_bottom():
+            return self.bot(), set()
+        sign, sign_errors = self.sign.arithmetic(other.sign, opr)
+        interval, interval_errors = self.interval.arithmetic(other.interval, opr)
+        # Both domains describe the same execution and report the same error kinds.
+        # In particular {-+}@[-2,2] excludes zero despite its interval containing it.
+        errors = sign_errors & interval_errors
+        return type(self)(sign, interval), errors
+
+    def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]:
+        return set(self.sign.compare(other.sign, opr)) & set(
+            self.interval.compare(other.interval, opr)
+        )
+
+    def assume(self, other: Self, opr: jvm.CmpOpr, truth: bool = True) -> Self:
+        return type(self)(
+            self.sign.assume(other.sign, opr, truth),
+            self.interval.assume(other.interval, opr, truth),
+        )
