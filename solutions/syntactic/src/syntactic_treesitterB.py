@@ -81,6 +81,27 @@ def extract_array_accesses(body):
 
         return accesses
 
+def classify_array_access(access, array_lengths):
+    array_name = access["array"]
+    index_text = access["index"]
+
+    #look up length of specific array
+    array_length = array_lengths.get(array_name)
+
+    if array_length is None:
+        return "unknown"
+    
+    try:
+        index = int(index_text)
+    except ValueError:
+        return "unknown"
+    
+    if index in allowed_index_range(array_length):
+        return "safe"
+    else:
+        return "unsafe"
+
+
 def main():
     methodid = jpamb.getmethodid(
         "syntaxer",
@@ -102,7 +123,8 @@ def main():
 
     with open(srcfile, "rb") as f:
         log.debug("parse sourcefile %s", srcfile)
-        tree = parser.parse(f.read())
+        source = f.read()
+        tree = parser.parse(source)
 
     simple_classname = str(methodid.classname.name)
 
@@ -178,9 +200,16 @@ def main():
 
     # looks in cases/jpamb/cases/Arrays.java
 
-    array_accesss = extract_array_accesses(body)
+    array_accesses = extract_array_accesses(body)
 
-    for access in array_accesss:
+    array_lengths = extract_array_lengths(source)
+
+    classifications = [
+        classify_array_access(access, array_lengths)
+        for access in array_accesses
+    ]
+
+    for access in array_accesses:
         print(
         f"array access: {access['array']} "
         f"[{access['index']}] "
@@ -189,15 +218,11 @@ def main():
         file=sys.stderr,
     )
 
-    # array_found (bool) - true if atleast one arrayaccess
-    array_found = bool(array_accesss)
-
-    if array_found:
-        #log.debug("Found array access")
-        log.warning("ARRAY_FOUND = %s", array_found)
+    if "unsafe" in classifications:
+        print("out of bounds;found")
+    elif "unknown" in classifications:
         print("out of bounds;maybe")
     else:
-        log.debug("No array access")
         print("out of bounds;not-found")
 
 

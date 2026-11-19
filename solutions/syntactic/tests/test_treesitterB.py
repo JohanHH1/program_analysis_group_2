@@ -5,6 +5,7 @@ from syntactic_treesitterB import (
     extract_array_accesses,
     extract_array_lengths,
     allowed_index_range,
+    classify_array_access,
 )
 
 
@@ -126,3 +127,48 @@ def test_records_array_access_location():
 
     assert access["start"].row == 4
     assert access["end"].row == 4
+
+
+def test_classifies_known_safe_index():
+    access = {"array": "values", "index": "1"}
+
+    assert classify_array_access(access, {"values": 3}) == "safe"
+
+
+def test_classifies_known_unsafe_index():
+    access = {"array": "values", "index": "3"}
+
+    assert classify_array_access(access, {"values": 3}) == "unsafe"
+
+
+def test_classifies_unknown_index():
+    access = {"array": "values", "index": "input"}
+
+    assert classify_array_access(access, {"values": 3}) == "unknown"
+
+def test_integration_extracts_and_classifies():
+    source = """
+    class Example {
+        void method() {
+            int[] values = {10, 20, 30};
+            values[0];
+            values[3];
+            values[input];
+        }
+    }
+    """
+    body = method_body(source)
+    #reads array lengths
+    array_lengths = extract_array_lengths(source)
+    #looks for array accesses {"array": "values", "index": "0"}, osv
+    accesses = extract_array_accesses(body)
+    classifications = {
+        access["index"]: classify_array_access(access, array_lengths)
+        for access in accesses
+    }
+
+    assert classifications == {
+        "0": "safe",
+        "3": "unsafe",
+        "input": "unknown",
+    }
