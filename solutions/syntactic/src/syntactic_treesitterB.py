@@ -1,43 +1,36 @@
 #!/usr/bin/env python3
-"""A very stupid syntactic analysis, that only checks for assertion errors."""
-
 import logging
 import sys
 from pathlib import Path
 
+import jvm
 import tree_sitter
 import tree_sitter_java
+from abstractions import Interval
 
 import jpamb
 
 JAVA_LANGUAGE = tree_sitter.Language(tree_sitter_java.language())
 
-# visist every node in the tree, depth-first search
+
 def _walk(node):
     yield node
     for child in node.named_children:
         yield from _walk(child)
 
 def extract_array_lengths(source):
-    #What arrays are declared, and how long are they?
-
-    # Convert the Java source into a Tree-sitter syntax tree
     parser = tree_sitter.Parser(JAVA_LANGUAGE)
     source_bytes = source.encode() if isinstance(source, str) else source
     tree = parser.parse(source_bytes)
     array_lengths = {}
 
-    #seach every node
     for node in _walk(tree.root_node):
-        # looks fo declarations:
-        # int[] values = {10, 20, 30};
         if node.type != "variable_declarator":
             continue
 
         array_name_node = node.child_by_field_name("name")
         array_value_node = node.child_by_field_name("value")
 
-        # Ignore non-array declarations and arrays whose value is unknown.
         if array_name_node is None:
             continue
         if array_value_node is None:
@@ -53,53 +46,165 @@ def extract_array_lengths(source):
     return array_lengths
 
 
+def extract_variable_intervals(source):
+    parser = tree_sitter.Parser(JAVA_LANGUAGE)
+    source_bytes = source.encode() if isinstance(source, str) else source
+    tree = parser.parse(source_bytes)
+    variable_intervals = {}
+
+    for node in _walk(tree.root_node):
+        if node.type != "variable_declarator":
+            continue
+
+        variable_name_node = node.child_by_field_name("name")
+        value_node = node.child_by_field_name("value")
+
+        if variable_name_node is None or value_node is None:
+            continue
+
+        # Loop variables change during the loop, so they are not constants.
+        declaration_node = node.parent
+        if (
+            declaration_node is not None
+            and declaration_node.parent is not None
+            and declaration_node.parent.type == "for_statement"
+        ):
+            continue
+
+        try:
+            constant = int(value_node.text.decode())
+        except ValueError:
+            continue
+
+        variable_name = variable_name_node.text.decode()
+        variable_intervals[variable_name] = Interval(constant, constant)
+
+    return variable_intervals
+
+
+def extract_parameter_intervals(parameters_node):
+    parameter_intervals = {}
+
+    for parameter in parameters_node.named_children:
+        if parameter.type != "formal_parameter":
+            continue
+
+        type_node = parameter.child_by_field_name("type")
+        name_node = parameter.child_by_field_name("name")
+
+        if type_node is None or name_node is None:
+            continue
+
+        if type_node.text.decode() != "int":
+            continue
+
+        # Without concrete input, an integer parameter may have any value.
+        parameter_name = name_node.text.decode()
+        parameter_intervals[parameter_name] = Interval.top()
+
+    return parameter_intervals
+
+
 def allowed_index_range(array_length):
-    """Return the valid zero-based indexes for an array length."""
     return range(array_length)
 
+
+def classify_index_interval(index_interval, array_length):
+    lower = index_interval.min
+    upper = index_interval.max
+
+    if lower is None or upper is None:
+        return "maybe"
+
+    if upper < 0 or lower >= array_length:
+        return "unsafe"
+
+    if lower >= 0 and upper < array_length:
+        return "safe"
+
+    # The interval contains both valid and invalid indexes.
+    return "maybe"
+
+
+def index_to_interval(index_text, variable_intervals):
+    index_text = index_text.strip()
+
+    try:
+        constant = int(index_text)
+    except ValueError:
+        pass
+    else:
+        return Interval(constant, constant)
+
+    if index_text in variable_intervals:
+        return variable_intervals[index_text]
+
+    # Support a variable plus an integer constant, such as input + 1.
+    if "+" not in index_text:
+        return None
+
+    variable_name, constant_text = index_text.split("+", 1)
+    variable_name = variable_name.strip()
+    constant_text = constant_text.strip()
+
+    if variable_name not in variable_intervals:
+        return None
+
+    try:
+        constant = int(constant_text)
+    except ValueError:
+        return None
+
+    variable_interval = variable_intervals[variable_name]
+    constant_interval = Interval(constant, constant)
+
+    result, _errors = variable_interval.arithmetic(
+        constant_interval,
+        jvm.BinaryOpr.Add,
+    )
+
+    return result
+
+
 def extract_array_accesses(body):
-    # what to search for (AST nodes of type array_access (values[index])):
-        array_q = tree_sitter.Query(JAVA_LANGUAGE, "(array_access) @array",)
-    
-        # array_captures: "array": [node1, node2, ...]
-        array_captures = tree_sitter.QueryCursor(array_q).captures(body)
+    array_query = tree_sitter.Query(JAVA_LANGUAGE, "(array_access) @array")
+    captures = tree_sitter.QueryCursor(array_query).captures(body)
 
-        accesses = []
-    
-        for node in array_captures.get("array", []):
-            array_node = node.child_by_field_name("array")
-            index_node = node.child_by_field_name("index")
+    accesses = []
 
-            accesses.append(
-                {
-                    "array": array_node.text.decode(),
-                    "index": index_node.text.decode(),
-                    "start": node.start_point,
-                    "end": node.end_point,
-                }
-            )    
+    for node in captures.get("array", []):
+        array_node = node.child_by_field_name("array")
+        index_node = node.child_by_field_name("index")
 
-        return accesses
+        accesses.append(
+            {
+                "array": array_node.text.decode(),
+                "index": index_node.text.decode(),
+                "start": node.start_point,
+                "end": node.end_point,
+            }
+        )
 
-def classify_array_access(access, array_lengths):
+    return accesses
+
+def classify_array_access(access, array_lengths, variable_intervals=None):
     array_name = access["array"]
     index_text = access["index"]
 
-    #look up length of specific array
+    if variable_intervals is None:
+        variable_intervals = {}
+
     array_length = array_lengths.get(array_name)
 
     if array_length is None:
         return "unknown"
     
-    try:
-        index = int(index_text)
-    except ValueError:
+    index_interval = index_to_interval(index_text, variable_intervals)
+
+    if index_interval is None:
         return "unknown"
-    
-    if index in allowed_index_range(array_length):
-        return "safe"
-    else:
-        return "unsafe"
+
+    return classify_index_interval(index_interval, array_length)
 
 
 def main():
@@ -111,27 +216,19 @@ def main():
         for_science=True,
     )
 
-    JAVA_LANGUAGE = tree_sitter.Language(tree_sitter_java.language())
     parser = tree_sitter.Parser(JAVA_LANGUAGE)
 
     log = logging
-    log.basicConfig(level=logging.DEBUG)
-
     suite, _ = jpamb.setup()
 
     srcfile = suite.sourcefile(methodid.classname).relative_to(Path.cwd())
 
     with open(srcfile, "rb") as f:
-        log.debug("parse sourcefile %s", srcfile)
         source = f.read()
         tree = parser.parse(source)
 
     simple_classname = str(methodid.classname.name)
 
-    log.debug(f"{simple_classname}")
-
-    # To figure out how to write these you can consult the
-    # https://tree-sitter.github.io/tree-sitter/playground
     class_q = tree_sitter.Query(
         JAVA_LANGUAGE,
         f"""
@@ -148,8 +245,6 @@ def main():
 
         sys.exit(-1)
 
-    # log.debug("Found class %s", node.range)
-
     method_name = methodid.extension.name
 
     method_q = tree_sitter.Query(
@@ -163,16 +258,12 @@ def main():
 
     for snode in tree_sitter.QueryCursor(method_q).captures(node)["method"]:
         if not (p := snode.child_by_field_name("parameters")):
-            log.debug(f"Could not find parameteres of {method_name}")
             continue
 
         params = [c for c in p.children if c.type == "formal_parameter"]
 
         if len(params) != len(methodid.extension.params):
             continue
-
-        # log.debug(methodid.extension.params)
-        # log.debug(params)
 
         for tn, t in zip(methodid.extension.params, params):
             if (tp := t.child_by_field_name("type")) is None:
@@ -181,7 +272,6 @@ def main():
             if tp.text is None:
                 break
 
-            # todo check for type.
         else:
             method_node = snode
             break
@@ -191,32 +281,29 @@ def main():
         )
         sys.exit(-1)
 
-    # log.debug("Found method %s %s", method_name, node.range)
-
-    body = method_node.child_by_field_name("body") #before: node...
+    body = method_node.child_by_field_name("body")
     assert body and body.text
-    for t in body.text.splitlines():
-        log.debug("line: %s", t.decode())
-
-    # looks in cases/jpamb/cases/Arrays.java
 
     array_accesses = extract_array_accesses(body)
 
     array_lengths = extract_array_lengths(source)
+    variable_intervals = extract_parameter_intervals(p)
+    variable_intervals.update(extract_variable_intervals(body.text))
 
     classifications = [
-        classify_array_access(access, array_lengths)
+        classify_array_access(access, array_lengths, variable_intervals)
         for access in array_accesses
     ]
 
+    # JPAMB reads protocol results from stdout; details go to stderr.
     for access in array_accesses:
         print(
-        f"array access: {access['array']} "
-        f"[{access['index']}] "
-        f"line {access['start'].row + 1}, "
-        f"column {access['start'].column + 1}",
-        file=sys.stderr,
-    )
+            f"array access: {access['array']} "
+            f"[{access['index']}] "
+            f"line {access['start'].row + 1}, "
+            f"column {access['start'].column + 1}",
+            file=sys.stderr,
+        )
 
     if "unsafe" in classifications:
         print("out of bounds;found")
@@ -225,8 +312,7 @@ def main():
     else:
         print("out of bounds;not-found")
 
-
-    assert_q = tree_sitter.Query(JAVA_LANGUAGE, """(assert_statement) @assert""")
+    assert_q = tree_sitter.Query(JAVA_LANGUAGE, "(assert_statement) @assert")
 
     assert_found = any(
         capture_name == "assert"
@@ -234,10 +320,8 @@ def main():
     )
 
     if assert_found:
-        log.debug("Found assertion")
         print("assertion error;found")
     else:
-        log.debug("No assertion")
         print("assertion error;not-found")
 
     for q in jpamb.QUERIES:

@@ -6,7 +6,12 @@ from syntactic_treesitterB import (
     extract_array_lengths,
     allowed_index_range,
     classify_array_access,
+    classify_index_interval,
+    index_to_interval,
+    extract_variable_intervals,
+    extract_parameter_intervals,
 )
+from abstractions import Interval
 
 
 JAVA_LANGUAGE = tree_sitter.Language(tree_sitter_java.language())
@@ -172,3 +177,149 @@ def test_integration_extracts_and_classifies():
         "3": "unsafe",
         "input": "unknown",
     }
+
+def test_expression_index_is_unknown():
+    source = """
+    class Example {
+        int test(int input) {
+            int[] values = {10, 20, 30};
+            return values[input + 1];
+        }
+    }
+    """
+
+    body = method_body(source)
+    array_lengths = extract_array_lengths(source)
+    accesses = extract_array_accesses(body)
+
+    result = classify_array_access(accesses[0], array_lengths)
+
+    assert result == "unknown"
+
+
+def test_index_interval_inside_array_bounds_is_safe():
+    assert classify_index_interval(Interval(1, 2), 3) == "safe"
+
+
+def test_index_interval_outside_array_bounds_is_unsafe():
+    assert classify_index_interval(Interval(3, 4), 3) == "unsafe"
+
+
+def test_index_interval_partly_inside_array_bounds_is_maybe():
+    assert classify_index_interval(Interval(2, 3), 3) == "maybe"
+
+
+def test_constant_index_becomes_single_value_interval():
+    assert index_to_interval("1", {}) == Interval(1, 1)
+
+
+def test_variable_index_uses_variable_interval():
+    input_interval = Interval(0, 1)
+
+    assert index_to_interval("input", {"input": input_interval}) == input_interval
+
+
+def test_addition_uses_johans_interval_arithmetic():
+    input_interval = Interval(0, 1)
+
+    result = index_to_interval("input + 1", {"input": input_interval})
+
+    assert result == Interval(1, 2)
+
+
+def test_expression_with_known_input_interval_is_classified():
+    access = {"array": "values", "index": "input + 1"}
+
+    result = classify_array_access(
+        access,
+        {"values": 3},
+        {"input": Interval(0, 1)},
+    )
+
+    assert result == "safe"
+
+
+def test_extracts_interval_from_constant_integer_declaration():
+    source = """
+    class Example {
+        void method() {
+            int input = 0;
+        }
+    }
+    """
+
+    assert extract_variable_intervals(source) == {"input": Interval(0, 0)}
+
+
+def test_constant_declaration_can_classify_index_expression():
+    source = """
+    class Example {
+        int test() {
+            int[] values = {10, 20, 30};
+            int input = 0;
+            return values[input + 1];
+        }
+    }
+    """
+
+    body = method_body(source)
+    array_lengths = extract_array_lengths(source)
+    variable_intervals = extract_variable_intervals(source)
+    access = extract_array_accesses(body)[0]
+
+    result = classify_array_access(
+        access,
+        array_lengths,
+        variable_intervals,
+    )
+
+    assert result == "safe"
+
+
+def test_does_not_treat_loop_counter_as_constant():
+    source = """
+    class Example {
+        void method() {
+            int[] values = {10, 20, 30};
+            for (int input = 0; input < values.length; input++) {
+                values[input];
+            }
+        }
+    }
+    """
+
+    assert extract_variable_intervals(source) == {}
+
+
+def test_integer_parameter_starts_as_top_interval():
+    source = """
+    class Example {
+        int method(int input, int[] values) {
+            return values[input];
+        }
+    }
+    """
+
+    parser = tree_sitter.Parser(JAVA_LANGUAGE)
+    tree = parser.parse(source.encode())
+    query = tree_sitter.Query(
+        JAVA_LANGUAGE,
+        "(method_declaration parameters: (formal_parameters) @parameters)",
+    )
+    parameters = tree_sitter.QueryCursor(query).captures(tree.root_node)[
+        "parameters"
+    ][0]
+
+    assert extract_parameter_intervals(parameters) == {"input": Interval.top()}
+
+
+def test_unknown_parameter_can_still_be_analyzed_as_maybe():
+    access = {"array": "values", "index": "input + 1"}
+
+    result = classify_array_access(
+        access,
+        {"values": 3},
+        {"input": Interval.top()},
+    )
+
+    assert result == "maybe"
