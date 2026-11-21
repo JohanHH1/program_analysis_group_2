@@ -784,3 +784,274 @@ class SignInterval(chooseDomain):
             self.sign.assume(other.sign, opr, truth),
             self.interval.assume(other.interval, opr, truth),
         )
+
+
+@dataclass(frozen=True)
+class ListValue(Abstraction, Lattice):
+    """Finite integer sequences: length, element hull, and optional fixed slots.
+
+    Slots are retained for exact lengths up to MAX_TRACKED_LENGTH. Stores are
+    weak updates because an allocation site may represent multiple objects.
+    """
+
+    MAX_TRACKED_LENGTH = 64
+    length: Interval
+    element: Interval
+    elements: tuple[Interval, ...] = ()
+
+    def __post_init__(self):
+        length = self.length & Interval(0, None)
+        element = self.element
+        items = self.elements
+        if items and length != Interval(len(items), len(items)):
+            raise ValueError("indexed elements require a matching exact length")
+        if items:
+            items = tuple(item & element for item in items)
+            if any(item.is_bottom() for item in items):
+                length = Interval.bot()
+            else:
+                element = Interval.bot()
+                for item in items:
+                    element = element | item
+        if element.is_bottom() and not length.is_bottom():
+            length = length & Interval(0, 0)
+        if length.is_bottom():
+            length, element, items = Interval.bot(), Interval.bot(), ()
+        elif length == Interval(0, 0):
+            element, items = Interval.bot(), ()
+        elif length.min == length.max and length.max <= self.MAX_TRACKED_LENGTH:
+            items = items or (element,) * length.max
+        else:
+            items = ()
+        object.__setattr__(self, "length", length)
+        object.__setattr__(self, "element", element)
+        object.__setattr__(self, "elements", items)
+
+    def __str__(self):
+        indexed = f"; items=[{', '.join(map(str, self.elements))}]" if self.elements else ""
+        return f"list(len={self.length}; elem={self.element}{indexed})"
+
+    def __sexpr__(self):
+        return str(self)
+
+    @classmethod
+    def abstract(cls, values) -> Self:
+        result = cls.bot()
+        for values_ in values:
+            items = tuple(Interval.abstract([v]) for v in values_)
+            element = Interval.bot()
+            for item in items:
+                element = element | item
+            n = len(items)
+            result = result | cls(Interval(n, n), element,
+                                  items if n <= cls.MAX_TRACKED_LENGTH else ())
+        return result
+
+    def __contains__(self, values) -> bool:
+        items = tuple(values)
+        return (jvms.StackInt(len(items)) in self.length
+                and all(value in (self.elements[i] if self.elements else self.element)
+                        for i, value in enumerate(items)))
+
+    @classmethod
+    def top(cls) -> Self:
+        return cls(Interval(0, None), Interval.top())
+
+    @classmethod
+    def bot(cls) -> Self:
+        return cls(Interval.bot(), Interval.bot())
+
+    def is_bottom(self) -> bool:
+        return self.length.is_bottom()
+
+    def __or__(self, other: Self) -> Self:
+        if not isinstance(other, ListValue):
+            return NotImplemented
+        if self.is_bottom():
+            return other
+        if other.is_bottom():
+            return self
+        items = ()
+        if self.elements and other.elements and len(self.elements) == len(other.elements):
+            items = tuple(a | b for a, b in zip(self.elements, other.elements))
+        return type(self)(self.length | other.length, self.element | other.element, items)
+
+    def __and__(self, other: Self) -> Self:
+        if not isinstance(other, ListValue):
+            return NotImplemented
+        length = self.length & other.length
+        element = self.element & other.element
+        items = ()
+        if self.elements and other.elements:
+            if len(self.elements) == len(other.elements):
+                items = tuple(a & b for a, b in zip(self.elements, other.elements))
+        elif self.elements or other.elements:
+            items = tuple(a & element for a in (self.elements or other.elements))
+        if length.is_bottom():
+            return self.bot()
+        return type(self)(length, element, items)
+
+    def __lt__(self, other: Self) -> bool:
+        if not isinstance(other, ListValue):
+            return NotImplemented
+        if self.is_bottom():
+            return not other.is_bottom()
+        if other.is_bottom() or not self.length <= other.length:
+            return False
+        if other.elements:
+            included = bool(self.elements) and all(a <= b for a, b in zip(self.elements, other.elements))
+        else:
+            included = self.element <= other.element
+        return self != other and included
+
+    def __gt__(self, other: Self) -> bool:
+        return other < self
+
+    def valid_indices(self, index: Interval) -> Interval:
+        upper = None if self.length.max is None else self.length.max - 1
+        return index & Interval(0, upper)
+
+    def may_fail(self, index: Interval) -> bool:
+        return not (index.min is not None and index.min >= 0
+                    and index.max is not None and self.length.min is not None
+                    and index.max < self.length.min)
+
+    def load(self, index: Interval) -> Interval:
+        index = self.valid_indices(index)
+        if self.is_bottom() or index.is_bottom():
+            return Interval.bot()
+        if self.elements:
+            lower = index.min
+            upper = min(len(self.elements) - 1, index.max)
+            result = Interval.bot()
+            for item in self.elements[lower:upper + 1]:
+                result = result | item
+            return result
+        return self.element
+
+    def store(self, index: Interval, value: Interval) -> Self:
+        index = self.valid_indices(index)
+        if index.is_bottom() or value.is_bottom():
+            return self
+        if self.elements:
+            items = tuple(item | value if i >= index.min and (index.max is None or i <= index.max)
+                          else item for i, item in enumerate(self.elements))
+            return type(self)(self.length, self.element | value, items)
+        return type(self)(self.length, self.element | value)
+
+    def widen(self, other: Self) -> Self:
+        if self.is_bottom():
+            return other
+        joined = self | other
+        items = ()
+        if self.elements and joined.elements:
+            items = tuple(widen_interval(a, b) for a, b in zip(self.elements, joined.elements))
+        return type(self)(widen_interval(self.length, joined.length),
+                          widen_interval(self.element, joined.element), items)
+
+
+@dataclass(frozen=True)
+class SignIntervalList(chooseDomain):
+    """Sign/interval values paired with possible heap allocation sites.
+
+    None means unknown sites; a finite set is ordered by inclusion. Heap
+    contents live in State so aliases always observe the same updates.
+    """
+
+    scalar: SignInterval
+    references: frozenset[object] | None = None
+
+    def __post_init__(self):
+        if self.scalar.is_bottom():
+            object.__setattr__(self, "references", frozenset())
+
+    def __str__(self):
+        return str(self.scalar)
+
+    def __sexpr__(self):
+        return str(self)
+
+    @classmethod
+    def abstract(cls, values) -> Self:
+        return cls(SignInterval.abstract(values))
+
+    @classmethod
+    def from_sign(cls, code: str) -> Self:
+        return cls(SignInterval.from_sign(code))
+
+    @classmethod
+    def top(cls) -> Self:
+        return cls(SignInterval.top())
+
+    @classmethod
+    def bot(cls) -> Self:
+        return cls(SignInterval.bot())
+
+    def is_bottom(self) -> bool:
+        return self.scalar.is_bottom()
+
+    def __contains__(self, value) -> bool:
+        return value in self.scalar
+
+    @property
+    def sign(self):
+        return self.scalar.sign
+
+    @property
+    def interval(self):
+        return self.scalar.interval
+
+    def __or__(self, other: Self) -> Self:
+        if not isinstance(other, SignIntervalList):
+            return NotImplemented
+        if self.is_bottom():
+            return other
+        if other.is_bottom():
+            return self
+        refs = None if self.references is None or other.references is None else self.references | other.references
+        return type(self)(self.scalar | other.scalar, refs)
+
+    def __and__(self, other: Self) -> Self:
+        if not isinstance(other, SignIntervalList):
+            return NotImplemented
+        refs = (other.references if self.references is None else self.references
+                if other.references is None else self.references & other.references)
+        return type(self)(self.scalar & other.scalar, refs)
+
+    def __lt__(self, other: Self) -> bool:
+        if not isinstance(other, SignIntervalList):
+            return NotImplemented
+        if self.is_bottom():
+            return not other.is_bottom()
+        refs_le = other.references is None or (self.references is not None and self.references <= other.references)
+        return self != other and self.scalar <= other.scalar and refs_le
+
+    def __gt__(self, other: Self) -> bool:
+        return other < self
+
+    def arithmetic(self, other: Self, opr: jvm.BinaryOpr) -> tuple[Self, set[str]]:
+        result, errors = self.scalar.arithmetic(other.scalar, opr)
+        return type(self)(result), errors
+
+    def widen(self, other: Self) -> Self:
+        if self.is_bottom():
+            return other
+        joined = self | other
+        return type(self)(SignInterval(joined.sign, widen_interval(self.interval, joined.interval)),
+                          joined.references)
+
+    def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]:
+        return self.scalar.compare(other.scalar, opr)
+
+    def assume(self, other: Self, opr: jvm.CmpOpr, truth: bool = True) -> Self:
+        return type(self)(self.scalar.assume(other.scalar, opr, truth), self.references)
+
+
+def widen_interval(before: Interval, after: Interval) -> Interval:
+    """Drop moving bounds so ascending interval chains stabilize."""
+    if before.is_bottom():
+        return after
+    joined = before | after
+    lower = before.min if joined.min == before.min else None
+    upper = before.max if joined.max == before.max else None
+    return Interval(lower, upper)

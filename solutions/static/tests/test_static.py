@@ -7,13 +7,13 @@ import jvm
 import sexpr
 from jvm.state import StackInt
 
-DOMAINS = [ab.SignSet, ab.Interval, ab.SignInterval]
+DOMAINS = [ab.SignSet, ab.Interval, ab.SignInterval, ab.SignIntervalList]
 
 
 @pytest.mark.parametrize("domain", DOMAINS)
 def test_nab_example_uses_equal_branch_refinement_for_all_domains(domain):
     outcomes, value = run_example(domain)
-    if domain is ab.SignInterval:
+    if domain in (ab.SignInterval, ab.SignIntervalList):
         assert outcomes == {"ok"}
         assert value == domain.abstract([StackInt(1)])
     else:
@@ -80,6 +80,7 @@ def test_trace_hides_provenance_metadata():
 
 @pytest.mark.parametrize("name, domain", [
     ("sign", ab.SignSet), ("interval", ab.Interval), ("combined", ab.SignInterval),
+    ("list", ab.SignIntervalList),
 ])
 def test_domain_selection(monkeypatch, name, domain):
     monkeypatch.setenv("JPAMB_DOMAIN", name)
@@ -93,5 +94,5 @@ def test_default_domain_is_combined(monkeypatch):
 
 def test_invalid_domain_has_a_clear_error(monkeypatch):
     monkeypatch.setenv("JPAMB_DOMAIN", "unknown")
-    with pytest.raises(ValueError, match="sign, interval, or combined"):
+    with pytest.raises(ValueError, match="sign, interval, combined, or list"):
         selected_domain()
