@@ -1,12 +1,10 @@
 """Check the compiled JPAMB array corpus, including known precision limits."""
-import contextlib
-import io
 from pathlib import Path
 
 import pytest
 import jpamb
-from abstractions import SignIntervalList
-from static import AbstractInterpreter
+from abstractions import Interval, SignInterval, SignIntervalList
+from static import AbstractInterpreter, boundary_inputs
 
 ROOT = Path(__file__).resolve().parents[3]
 CASES = ROOT / 'target/stats/cases.txt'
@@ -20,21 +18,40 @@ if CASES.exists() and BUILT.exists():
             PARAMS.append((method, inputs, expected))
 
 
-@pytest.mark.parametrize('method, inputs, expected', PARAMS)
-def test_built_array_case(method, inputs, expected):
+def run_array_case(method, inputs, domain):
     suite, eff = jpamb.setup()
     bc = jpamb.Bytecode(suite, eff, {})
-    ai = AbstractInterpreter.initial(bc, jpamb.parse_methodid(method),
-                                     jpamb.Input.decode(inputs), SignIntervalList)
+    ai = AbstractInterpreter.initial(bc, jpamb.parse_methodid(method), inputs, domain)
     outcomes = set()
-    with contextlib.redirect_stderr(io.StringIO()):
-        for _ in range(1000):
-            if not ai.worklist:
-                break
-            _, finals = ai.step()
-            outcomes |= finals
+    for _ in range(1000):
+        if not ai.worklist:
+            break
+        _, finals = ai.step()
+        outcomes |= finals
     assert not ai.worklist, 'analysis failed to converge'
+    return outcomes, ai.findings
+
+
+@pytest.mark.parametrize('method, inputs, expected', PARAMS)
+def test_built_array_case(method, inputs, expected):
+    outcomes, _ = run_array_case(method, jpamb.Input.decode(inputs), SignIntervalList)
     assert expected in outcomes, 'analysis missed the declared concrete outcome'
     name = method.split('.')[-1].split(':')[0]
     if name not in {'arrayContent', 'arraySumIsLarge', 'binarySearch'}:
         assert outcomes == {expected}
+
+
+@pytest.mark.parametrize('domain', [SignInterval, SignIntervalList])
+def test_array_contents_reach_the_assertion(domain):
+    outcomes, _ = run_array_case('jpamb.cases.Arrays.arrayContentAboveMinus13:()V', None, domain)
+    assert outcomes == ({'ok'} if domain is SignIntervalList else {'ok', 'assertion error'})
+
+
+@pytest.mark.parametrize('domain', [SignInterval, SignIntervalList])
+def test_unsafe_example_keeps_boundary_evidence(domain):
+    outcomes, findings = run_array_case('jpamb.cases.Arrays.unsafeExample:(I)I', None, domain)
+    assert outcomes == {'ok', 'out of bounds'}
+    [finding] = findings.values()
+    assert finding.index.interval == Interval(0, 5)
+    assert finding.array_length.interval == Interval(5, 5)
+    assert boundary_inputs(finding) == [-1, 0, 4, 5]

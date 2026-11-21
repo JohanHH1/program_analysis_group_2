@@ -151,3 +151,12 @@ def test_wrapped_arithmetic_matches_combined(xs, ys, op):
     actual, errors = D(left).arithmetic(D(right), op)
     assert actual.scalar == expected
     assert errors == expected_errors
+
+
+def test_char_store_narrows_to_java_char_range():
+    ref = D(ab.SignInterval.from_sign('+'), frozenset(['a']))
+    state = State((), (ref, scalar(0), scalar(-1)), arrays=(('a', L(I(1, 1), I(0, 0))),))
+    [(_, after)] = transfer(jvm.ArrayStore(jvm.Char(), offset=0), state)
+    value = after.array_summary(ref.references).load(I(0, 0))
+    assert StackInt(65535) in value
+    assert StackInt(-1) not in value

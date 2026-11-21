@@ -6,6 +6,33 @@ import jpamb.utils.*;
 
 public class Arrays {
 
+  @Case("(-1) -> ok")
+  @Case("(0) -> ok")
+  @Case("(4) -> ok")
+  @Case("(5) -> ok")
+  @Tag({ARRAY})
+  public static int safeExample(int input) {
+    int[] values = new int[5];
+    if (input >= 0 && input < values.length) {
+      return values[input];
+    }
+    return 0;
+  }
+
+  @Case("(-1) -> ok")
+  @Case("(0) -> ok")
+  @Case("(4) -> ok")
+  @Case("(5) -> out of bounds")
+  @Case("(6) -> ok")
+  @Tag({ARRAY})
+  public static int unsafeExample(int input) {
+    int[] values = new int[5];
+    if (input >= 0 && input <= values.length) {
+      return values[input];
+    }
+    return 0;
+  }
+
   @Case("() -> out of bounds")
   @Tag({ARRAY})
   public static void arrayOutOfBounds() {

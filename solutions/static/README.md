@@ -1,59 +1,56 @@
-# Static analysis: sign, interval, and their reduced product
+# Static analysis with sign, interval, and array domains
 
-Run commands from the repository root using its Python environment:
+Run from the repository root with the static solution's environment on your path.
 
 ```sh
-source .venv/bin/activate
+source solutions/static/.venv/bin/activate
 jpamb analyse static-analysis
+JPAMB_DOMAIN=list jpamb analyse static-analysis
 ```
 
-The default domain is `SignIntervalList`, which combines sign, interval, and
-array information. Run the full analysis without setting an environment
-variable:
+The default is `combined`, the existing sign/interval reduced product.
+Set `JPAMB_DOMAIN` to `sign`, `interval`, `combined`, or `list` for analysis
+or traces. To compare the outcomes for one method, run
 
 ```sh
-jpamb analyse static-analysis
+JPAMB_DOMAIN=combined static-analysis 'jpamb.cases.Arrays.arrayContentAboveMinus13:()V'
+JPAMB_DOMAIN=list static-analysis 'jpamb.cases.Arrays.arrayContentAboveMinus13:()V'
 ```
 
-Select a baseline explicitly when you want to compare domains:
+Both report `ok;maybe`. The assertion checks that each element is at least
+−13. Tracking the stored values changes `assertion error;maybe` to
+`assertion error;no`.
+
+## What list mode tracks
+
+`ListValue` models one-dimensional Java integer and character arrays.
+It records a length interval and an interval covering all element values.
+For an exact length up to 64 it also tracks each slot. `SignIntervalList`
+wraps the existing scalar domain with possible array identities. Concrete
+input arrays have identities by parameter position. Allocations use the
+bytecode instruction as their identity, so repeated allocations there share
+one summary. Aliases read and write that summary. Stores join the new value
+with previous contents. Calls forget element contents on the caller's
+continuation and retain lengths.
+
+The analyzer checks the scalar index against the array length. Stores copy
+the scalar value's interval into the heap. Loads and array lengths turn the
+resulting interval back into a sign/interval value for arithmetic and branches.
+A trace shows the current heap summary alongside each known reference, e.g.
 
 ```sh
-JPAMB_DOMAIN=sign jpamb analyse static-analysis
-JPAMB_DOMAIN=interval jpamb analyse static-analysis
-JPAMB_DOMAIN=combined jpamb analyse static-analysis
+JPAMB_DOMAIN=list static-interpreter 'jpamb.cases.Arrays.arraySpellsHello:([C)V' "([C:'h','e','l','l','o'])" 100
 ```
 
-The same selection applies to traces. A value such as `{+}@3:3` means that both
-components describe the same integer: positive, and exactly 3.
+With unknown inputs, references can be null and array contents and lengths
+can be unknown. List mode widens growing bounds on backward edges. Weak
+stores, widening, and loss of relationships between indices and elements
+can leave extra outcomes in loops such as `binarySearch`. Multidimensional
+arrays and `java.util.List` operations are outside this model. Scalar
+arithmetic inherits the existing domain's integer overflow limitations.
 
-`SignIntervalList` combines the existing sign-interval scalar domain with
-allocation-site references and an abstract array heap.
-Integer arithmetic and interval notation retain their existing behavior.
-For example:
-
-```sh
-JPAMB_DOMAIN=list static-interpreter 'jpamb.cases.Arrays.arrayInBounds:()V' '()' 20
-```
-
-Array values appear as `{+}@1:inf#list(len=2:2; elem=0:1; items=[0:0, 0:1])`.
-Here the reference is non-null, the length is exactly two, and each item is an
-interval. Traces read the current heap, so stores are visible through aliases.
-Exact lengths up to 64 retain per-index intervals; larger or unknown lengths
-use an element summary. Stores join with previous contents because allocation
-sites may represent multiple concrete objects. Calls conservatively forget
-array contents while preserving lengths.
-
-The list domain widens moving bounds on backward edges to stabilize loops.
-It remains nonrelational: `binarySearch` and accumulation loops can report extra
-possible outcomes. Java integer overflow is not modeled by the existing scalar
-interval arithmetic. Unsupported instructions still raise an error, and an
-analysis budget cutoff reports unknown possibilities rather than absence of
-errors. This is an experimental Java integer/character array abstraction;
-it does not model `java.util.List` operations.
-
-
-## Tests and limitations
+Run the static solution tests from the repository root with
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=solutions/static/src python -m pytest solutions/static/tests -q
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=solutions/static/src:src .venv/bin/python -m pytest solutions/static/tests -q
 ```
