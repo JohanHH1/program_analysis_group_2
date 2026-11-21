@@ -89,3 +89,24 @@ pytest parameter name (one of `ListOnly`, `SignList`, `IntervalList`, or
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=solutions/static/src:src .venv/bin/python -m pytest \
   solutions/static/tests/test_arrays_integration.py -k 'test_built_array_case and ListOnly' -q
 ```
+
+## Optional native fast path
+
+From the repository root, with a C compiler, Make, and the json-c development
+package installed (on Ubuntu, `libjson-c-dev`), run:
+
+```sh
+source solutions/static/.venv/bin/activate
+make -C solutions/static/native
+JPAMB_DOMAIN=sign+interval+list jpamb analyse solutions/static/build/static-analysis-native
+```
+
+Each invocation reads the requested class's decompiled bytecode. The C executable
+handles a subset of the reduced sign/interval analysis, with or without the list
+domain. It can track exact integers, unknown integer parameters, zero checks,
+known array lengths and indices, and simple same-class static calls. It delegates
+methods requiring array element values, general state joins or widening, and
+unsupported instructions to the existing `static-analysis` on PATH. Other domain
+selections also use Python. No service or precomputed predictions are needed.
+Native methods print the six analysis predictions and omit Python's per-step
+debug logging. Array reads needing bounds diagnostics use Python.
