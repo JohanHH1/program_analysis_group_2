@@ -43,3 +43,28 @@ def test_delegate_entire_method(tmp_path, domain, method):
         text=True, capture_output=True, check=True,
     )
     assert proc.stdout == method_id + "\n"
+
+
+STANDALONE = ROOT / "solutions/static/build/static-analysis-c"
+
+
+@pytest.mark.skipif(not STANDALONE.is_file(), reason="build the standalone analyzer first")
+@pytest.mark.parametrize("domain,assertion,bounds", [
+    ("sign", "maybe", "maybe"),
+    ("interval", "maybe", "no"),
+    ("sign+interval", "maybe", "no"),
+    ("list-only", "maybe", "maybe"),
+    ("sign+list", "maybe", "maybe"),
+    ("interval+list", "no", "no"),
+    ("sign+interval+list", "no", "no"),
+])
+def test_standalone_domains_without_python(domain, assertion, bounds):
+    proc = subprocess.run(
+        [STANDALONE, "jpamb.cases.Arrays.arrayContentAboveMinus13:()V"],
+        cwd=ROOT, env={"PATH": "", "JPAMB_DOMAIN": domain},
+        capture_output=True, text=True, check=True,
+    )
+    result = dict(line.split(";") for line in proc.stdout.splitlines())
+    assert result["assertion error"] == assertion
+    assert result["out of bounds"] == bounds
+    assert result["ok"] == "maybe"

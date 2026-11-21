@@ -110,3 +110,29 @@ unsupported instructions to the existing `static-analysis` on PATH. Other domain
 selections also use Python. No service or precomputed predictions are needed.
 Native methods print the six analysis predictions and omit Python's per-step
 debug logging. Array reads needing bounds diagnostics use Python.
+
+## Standalone C analysis
+
+```sh
+source solutions/static/.venv/bin/activate
+make -C solutions/static/native
+JPAMB_DOMAIN=sign+interval+list jpamb analyse solutions/static/build/static-analysis-c
+```
+
+The `static-analysis-c` executable reads decompiled class JSON, follows method
+calls, and computes a fixed point in C. All seven domain combinations and the
+`info` command run in a fresh process without Python. JPAMB still runs the
+benchmark driver. For a single method:
+
+```sh
+JPAMB_DOMAIN=list solutions/static/build/static-analysis-c 'jpamb.cases.Arrays.arrayContentAboveMinus13:()V'
+```
+
+The C analyzer accepts unknown method inputs. For concrete inputs and
+step-by-step traces, use the existing `static-interpreter`. C tracks up to 64
+array slots per allocation, as in the Python list domain. Resource limits are
+96 local and stack slots each, 24 allocation sites, and one million worklist
+steps. Finite arithmetic endpoints must have magnitude below 2^52. Exceeding
+a limit exits with an error. In interval modes without list tracking, the C
+implementation widens after 16 back-edge joins to terminate ascending loops.
+This can lose precision on longer bounded loops.
