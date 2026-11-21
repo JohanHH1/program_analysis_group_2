@@ -2,7 +2,7 @@ import os
 import sys
 from collections import deque
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from abstractions import (
     Interval,
@@ -32,6 +32,9 @@ class State(sexpr.AsSExpr):
     locals: tuple[chooseDomain, ...]
     stack: tuple[chooseDomain, ...]
     origins: tuple[int | None, ...] = field(default=(), repr=False)
+    # Array lengths follow reference values; None means no known length.
+    local_lengths: tuple[chooseDomain | None, ...] = ()
+    stack_lengths: tuple[chooseDomain | None, ...] = ()
 
     def __post_init__(self):
         assert isinstance(self.locals, tuple)
@@ -39,6 +42,12 @@ class State(sexpr.AsSExpr):
         if not self.origins:
             object.__setattr__(self, "origins", (None,) * len(self.stack))
         assert len(self.origins) == len(self.stack)
+        if not self.local_lengths:
+            object.__setattr__(self, "local_lengths", (None,) * len(self.locals))
+        if not self.stack_lengths:
+            object.__setattr__(self, "stack_lengths", (None,) * len(self.stack))
+        assert len(self.local_lengths) == len(self.locals)
+        assert len(self.stack_lengths) == len(self.stack)
 
     def __sexpr__(self):
         # Origins are internal metadata; keep the existing locals/stack trace format.
@@ -60,39 +69,45 @@ class State(sexpr.AsSExpr):
             tuple(s1 | s2 for s1, s2 in zip(self.locals, other.locals)),
             tuple(s1 | s2 for s1, s2 in zip(self.stack, other.stack)),
             tuple(a if a == b else None for a, b in zip(self.origins, other.origins)),
+            tuple(join_length(a, b) for a, b in zip(self.local_lengths, other.local_lengths)),
+            tuple(join_length(a, b) for a, b in zip(self.stack_lengths, other.stack_lengths)),
         )
 
-    def push(self, value: chooseDomain, origin: int | None = None):
+    def push(self, value: chooseDomain, origin: int | None = None, length=None):
         assert isinstance(value, chooseDomain), f"Expected abstract value but got {value}"
-        return State(self.locals, self.stack + (value,), self.origins + (origin,))
+        return replace(self, stack=self.stack + (value,),
+                       origins=self.origins + (origin,),
+                       stack_lengths=self.stack_lengths + (length,))
 
     def pop(self, number=1):
-        return self.stack[-number:], State(
-            self.locals, self.stack[:-number], self.origins[:-number]
+        return self.stack[-number:], replace(
+            self, stack=self.stack[:-number], origins=self.origins[:-number],
+            stack_lengths=self.stack_lengths[:-number],
         )
 
     def load(self, index):
         return self.locals[index]
 
-    def store(self, index, value):
-        return State(
-            tuple(self.locals[:index]) + (value,) + tuple(self.locals[index + 1 :]),
-            self.stack,
+    def store(self, index, value, length=None):
+        return replace(
+            self,
+            locals=self.locals[:index] + (value,) + self.locals[index + 1:],
             # A stack copy of the OLD local must not refine its NEW value.
-            tuple(None if origin == index else origin for origin in self.origins),
+            origins=tuple(None if origin == index else origin for origin in self.origins),
+            local_lengths=self.local_lengths[:index] + (length,) + self.local_lengths[index + 1:],
         )
 
     def refine_local(self, index: int, value: chooseDomain):
         value = self.locals[index] & value
         if value.is_bottom():
             return None
-        return State(
-            self.locals[:index] + (value,) + self.locals[index + 1:],
-            tuple(
+        return replace(
+            self,
+            locals=self.locals[:index] + (value,) + self.locals[index + 1:],
+            stack=tuple(
                 current & value if origin == index else current
                 for current, origin in zip(self.stack, self.origins)
             ),
-            self.origins,
         )
 
     def assume(self, left, right, op, truth, left_origin=None, right_origin=None):
@@ -114,6 +129,12 @@ class State(sexpr.AsSExpr):
                 if after is None:
                     return None
         return after
+
+
+def join_length(left, right):
+    # An unknown length on either branch must remain unknown after merging.
+    return None if left is None or right is None else left | right
+
 
 def manystep(
     bc: jpamb.Bytecode,
@@ -152,7 +173,7 @@ def manystep(
 
         case jvm.Load(index=i):
             va = state.load(i)
-            yield (pc + 1, state.push(va, i))
+            yield (pc + 1, state.push(va, i, state.local_lengths[i]))
 
         case jvm.Goto(target=t):
             yield (pc % t, state)
@@ -190,36 +211,53 @@ def manystep(
                 yield "negative array size"
             if True in size.compare(zero, jvm.CmpOpr.Ge):
                 reference = domain.from_sign("+")
-                yield (pc+1, after.push(reference))
+                length = size.assume(zero, jvm.CmpOpr.Ge)
+                yield (pc+1, after.push(reference, length=length))
 
         case jvm.ArrayStore(type=jvm.Int()):
+            # The stack ends with the array reference, index, and value to write.
+            length = state.stack_lengths[-3]
             [reference, index, value], after = state.pop(3)
             if reference.is_bottom() or index.is_bottom() or value.is_bottom():
                 return
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                yield "out of bounds"
-                if True in index.compare(zero, jvm.CmpOpr.Ge):
+                if length is None:
+                    length = domain.from_sign("0+")
+                if (True in index.compare(zero, jvm.CmpOpr.Lt)
+                        or True in index.compare(length, jvm.CmpOpr.Ge)):
+                    yield "out of bounds"
+                if (True in index.compare(zero, jvm.CmpOpr.Ge)
+                        and True in index.compare(length, jvm.CmpOpr.Lt)):
                     yield (pc+1,after)
 
         case jvm.ArrayLength():
+            length = state.stack_lengths[-1]
             [reference], after = state.pop(1)
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                length = domain.from_sign("0+")
+                if length is None:
+                    length = domain.from_sign("0+")
                 yield (pc+1, after.push(length))
 
         case jvm.ArrayLoad(type=jvm.Int() | jvm.Char()):
+            # Before the pop, the array reference is just below the index.
+            length = state.stack_lengths[-2]
             [reference, index], after = state.pop(2)
             if reference.is_bottom() or index.is_bottom():
                 return
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                yield "out of bounds"
-                if True in index.compare(zero, jvm.CmpOpr.Ge):
+                if length is None:
+                    length = domain.from_sign("0+")
+                if (True in index.compare(zero, jvm.CmpOpr.Lt)
+                        or True in index.compare(length, jvm.CmpOpr.Ge)):
+                    yield "out of bounds"
+                if (True in index.compare(zero, jvm.CmpOpr.Ge)
+                        and True in index.compare(length, jvm.CmpOpr.Lt)):
                     yield(pc+1,after.push(domain.top()))
         case jvm.Incr(index=i, amount=amount):
             value = state.load(i)
@@ -232,7 +270,7 @@ def manystep(
 
         case jvm.Dup(words=1):
             value = state.stack[-1]
-            yield (pc+1, state.push(value, state.origins[-1]))
+            yield (pc+1, state.push(value, state.origins[-1], state.stack_lengths[-1]))
         
         case jvm.Return(type=None):
             yield "ok"
@@ -246,8 +284,9 @@ def manystep(
             yield "assertion error"
 
         case jvm.Store(index=i):
+            length = state.stack_lengths[-1]
             [value], after = state.pop(1)
-            yield (pc+1, after.store(i,value))
+            yield (pc+1, after.store(i,value,length))
 
         case jvm.InvokeStatic(method=method):
             nargs = len(method.extension.params)
@@ -259,13 +298,15 @@ def manystep(
 
             callee = bc.getmethod(method)
             locals_ = [domain.bot()] * callee.max_locals
+            lengths_ = [None] * callee.max_locals
 
             for i, arg in enumerate(args):
                 locals_[i] = arg
+                lengths_[i] = state.stack_lengths[-nargs + i]
 
             yield (
                 PC(method, 0),
-                State(tuple(locals_), ())
+                State(tuple(locals_), (), local_lengths=tuple(lengths_))
             )
 
             return_type = str(method).split(")")[-1]
@@ -312,6 +353,7 @@ def initialstate(
 ) -> dict[PC, State]:
     method = bc.getmethod(methodid)
     locals = [domain.bot()] * method.max_locals
+    lengths = [None] * method.max_locals
 
     if inputs is None:
         for i, p in enumerate(methodid.extension.params):
@@ -323,15 +365,16 @@ def initialstate(
                     locals[i] = domain.abstract([StackInt(int(value))])
                 case jpamb.case.Int(value=value):
                     locals[i] = domain.abstract([StackInt(int(value))])
-                case jpamb.case.Array():
+                case jpamb.case.Array(values=values):
                     locals[i] = domain.from_sign("+")
+                    lengths[i] = domain.abstract([StackInt(len(values))])
                 case jpamb.case.String():
                     locals[i] = domain.from_sign("+")
 
                 case _:
                     raise NotImplementedError(f"Unsupported value {x!r}")
 
-    state = State(tuple(locals), ())
+    state = State(tuple(locals), (), local_lengths=tuple(lengths))
     return {PC(methodid, 0): state}
 
 
