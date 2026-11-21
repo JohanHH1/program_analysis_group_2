@@ -22,7 +22,7 @@ from jvm.state import PC, StackInt
 
 def selected_domain() -> type[chooseDomain]:
     """Use the same domain for analysis and traces, including JPAMB subprocesses."""
-    name = os.environ.get("JPAMB_DOMAIN", "combined").lower()
+    name = os.environ.get("JPAMB_DOMAIN", "list").lower()
     domains = {"sign": SignSet, "interval": Interval, "combined": SignInterval, "list": SignIntervalList}
     if name not in domains:
         raise ValueError("JPAMB_DOMAIN must be sign, interval, combined, or list")

@@ -7,21 +7,27 @@ source .venv/bin/activate
 jpamb analyse static-analysis
 ```
 
-The default domain is now `SignInterval`. Select a baseline explicitly without
-editing code:
+The default domain is `SignIntervalList`, which combines sign, interval, and
+array information. Run the full analysis without setting an environment
+variable:
+
+```sh
+jpamb analyse static-analysis
+```
+
+Select a baseline explicitly when you want to compare domains:
 
 ```sh
 JPAMB_DOMAIN=sign jpamb analyse static-analysis
 JPAMB_DOMAIN=interval jpamb analyse static-analysis
 JPAMB_DOMAIN=combined jpamb analyse static-analysis
-JPAMB_DOMAIN=list jpamb analyse static-analysis
 ```
 
 The same selection applies to traces. A value such as `{+}@3:3` means that both
 components describe the same integer: positive, and exactly 3.
 
-`JPAMB_DOMAIN=list` selects `SignIntervalList`: the existing sign-interval
-scalar domain plus allocation-site references and an abstract array heap.
+`SignIntervalList` combines the existing sign-interval scalar domain with
+allocation-site references and an abstract array heap.
 Integer arithmetic and interval notation retain their existing behavior.
 For example:
 

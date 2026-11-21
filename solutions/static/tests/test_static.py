@@ -87,9 +87,9 @@ def test_domain_selection(monkeypatch, name, domain):
     assert selected_domain() is domain
 
 
-def test_default_domain_is_combined(monkeypatch):
+def test_default_domain_combines_sign_interval_and_lists(monkeypatch):
     monkeypatch.delenv("JPAMB_DOMAIN", raising=False)
-    assert selected_domain() is ab.SignInterval
+    assert selected_domain() is ab.SignIntervalList
 
 
 def test_invalid_domain_has_a_clear_error(monkeypatch):

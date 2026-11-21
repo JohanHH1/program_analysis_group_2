@@ -835,7 +835,7 @@ class ListValue(Abstraction, Lattice):
         return str(self)
 
     @classmethod
-    def abstract(cls, values) -> Self:
+    def abstract(cls, values: Iterable[Iterable[jvms.StackValue]]) -> Self:
         result = cls.bot()
         for values_ in values:
             items = tuple(Interval.abstract([v]) for v in values_)
@@ -847,7 +847,7 @@ class ListValue(Abstraction, Lattice):
                                   items if n <= cls.MAX_TRACKED_LENGTH else ())
         return result
 
-    def __contains__(self, values) -> bool:
+    def __contains__(self, values: Iterable[jvms.StackValue]) -> bool:
         items = tuple(values)
         return (jvms.StackInt(len(items)) in self.length
                 and all(value in (self.elements[i] if self.elements else self.element)
@@ -898,13 +898,18 @@ class ListValue(Abstraction, Lattice):
             return not other.is_bottom()
         if other.is_bottom() or not self.length <= other.length:
             return False
-        if other.elements:
-            included = bool(self.elements) and all(a <= b for a, b in zip(self.elements, other.elements))
-        else:
-            included = self.element <= other.element
-        return self != other and included
+
+        # The summary interval is the semantic element component. Indexed
+        # intervals only refine it when both values track the same length.
+        if not self.element <= other.element:
+            return False
+        if self.elements and other.elements:
+            return self != other and all(a <= b for a, b in zip(self.elements, other.elements))
+        return self != other
 
     def __gt__(self, other: Self) -> bool:
+        if not isinstance(other, ListValue):
+            return NotImplemented
         return other < self
 
     def valid_indices(self, index: Interval) -> Interval:
@@ -1023,10 +1028,16 @@ class SignIntervalList(chooseDomain):
             return NotImplemented
         if self.is_bottom():
             return not other.is_bottom()
-        refs_le = other.references is None or (self.references is not None and self.references <= other.references)
-        return self != other and self.scalar <= other.scalar and refs_le
+        if other.is_bottom() or not self.scalar <= other.scalar:
+            return False
+        if other.references is not None:
+            if self.references is None or not self.references <= other.references:
+                return False
+        return self != other
 
     def __gt__(self, other: Self) -> bool:
+        if not isinstance(other, SignIntervalList):
+            return NotImplemented
         return other < self
 
     def arithmetic(self, other: Self, opr: jvm.BinaryOpr) -> tuple[Self, set[str]]:
