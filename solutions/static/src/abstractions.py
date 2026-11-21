@@ -967,7 +967,8 @@ class SignIntervalList(chooseDomain):
     references: frozenset[object] | None = None
 
     def __post_init__(self):
-        if self.scalar.is_bottom():
+        # Only positive reference values can designate a heap site.
+        if 1 not in self.scalar.sign.signs:
             object.__setattr__(self, "references", frozenset())
 
     def __str__(self):

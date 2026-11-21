@@ -576,11 +576,13 @@ def interpret():
             found_final = True
             jpamb.emit_step(x, pc, f, depth=1)
             steps -= 1
+            if steps == 0:
+                return
 
         x = jpamb.emit_step(x, pc, ai.states, depth=1)
         steps -= 1
 
-    if not found_final:
+    if not found_final and steps > 0:
         jpamb.emit_step(x, pc, "*", depth=1)
 
 

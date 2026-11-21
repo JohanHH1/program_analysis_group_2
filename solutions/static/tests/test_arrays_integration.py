@@ -55,3 +55,8 @@ def test_unsafe_example_keeps_boundary_evidence(domain):
     assert finding.index.interval == Interval(0, 5)
     assert finding.array_length.interval == Interval(5, 5)
     assert boundary_inputs(finding) == [-1, 0, 4, 5]
+
+
+def test_null_branch_preserves_the_other_branch_array_length():
+    outcomes, _ = run_array_case('jpamb.cases.Arrays.arraySometimesNull:(I)V', None, SignIntervalList)
+    assert outcomes == {'null pointer', 'out of bounds'}

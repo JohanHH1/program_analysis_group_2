@@ -1,8 +1,11 @@
+import sys
+
 import abstractions as ab
 import pytest
 from nab_example import run_example
-from static import State, selected_domain
+from static import State, interpret, selected_domain
 
+from jpamb.interpret import Response
 import jvm
 import sexpr
 from jvm.state import StackInt
@@ -96,3 +99,16 @@ def test_invalid_domain_has_a_clear_error(monkeypatch):
     monkeypatch.setenv("JPAMB_DOMAIN", "unknown")
     with pytest.raises(ValueError, match="sign, interval, combined, or list"):
         selected_domain()
+
+
+@pytest.mark.parametrize("method, inputs, limit", [
+    ("jpamb.cases.Calls.allPrimesArePositive:(I)V", "(100)", 100),
+    ("jpamb.cases.Simple.justReturnNothing:()V", "()", 1),
+])
+def test_interpreter_respects_trace_limit(monkeypatch, capsys, method, inputs, limit):
+    monkeypatch.setenv("JPAMB_DOMAIN", "list")
+    monkeypatch.setattr(sys, "argv", ["static-interpreter", method, inputs, str(limit)])
+    interpret()
+    response, warnings = Response.parse(capsys.readouterr().out)
+    assert not warnings
+    assert len(response.steps) == limit
