@@ -7,6 +7,10 @@ from dataclasses import dataclass, field, replace
 from abstractions import (
     Interval,
     ListValue,
+    ListDomain,
+    ListOnly,
+    SignList,
+    IntervalList,
     SignIntervalList,
     SignInterval,
     SignSet,
@@ -23,10 +27,21 @@ from jvm.state import PC, StackInt
 def selected_domain() -> type[chooseDomain]:
     """Use the same domain for analysis and traces, including JPAMB subprocesses."""
     name = os.environ.get("JPAMB_DOMAIN", "combined").lower()
-    domains = {"sign": SignSet, "interval": Interval, "combined": SignInterval, "list": SignIntervalList}
+    domains = {
+        "sign": SignSet, "interval": Interval, "combined": SignInterval,
+        "list-only": ListOnly, "sign+list": SignList, "interval+list": IntervalList,
+        "sign+interval": SignInterval, "sign+interval+list": SignIntervalList,
+        "list": SignIntervalList,
+    }
     if name not in domains:
-        raise ValueError("JPAMB_DOMAIN must be sign, interval, combined, or list")
+        raise ValueError(f"Unknown JPAMB_DOMAIN {name!r}. Choose from {', '.join(domains)}")
     return domains[name]
+
+
+def non_null_reference(domain, site=None):
+    if issubclass(domain, ListDomain):
+        return domain.reference(site)
+    return domain.from_sign("+")
 
 
 @dataclass(frozen=True)
@@ -120,7 +135,7 @@ class State(sexpr.AsSExpr):
         )
 
     def trace_value(self, value):
-        if isinstance(value, SignIntervalList) and value.references:
+        if isinstance(value, ListDomain) and value.references:
             return f"{value.scalar}#{self.array_summary(value.references)}"
         return value
 
@@ -155,10 +170,26 @@ class State(sexpr.AsSExpr):
 
     def array_length(self, position):
         reference = self.stack[position]
-        if isinstance(reference, SignIntervalList) and reference.references:
+        if isinstance(reference, ListDomain) and reference.references:
             length = self.array_summary(reference.references).length
-            return SignIntervalList(SignInterval(SignSet.from_sign("0+"), length))
+            return type(reference).from_interval(length)
         return self.stack_lengths[position]
+
+    def check_bounds(self, position, index, zero):
+        """Return (may fail, may succeed) before projecting a heap length to a scalar."""
+        reference = self.stack[position]
+        if isinstance(reference, ListDomain) and reference.references:
+            summary = self.array_summary(reference.references)
+            bounds = index.interval
+            return summary.may_fail(bounds), not summary.valid_indices(bounds).is_bottom()
+        length = self.stack_lengths[position]
+        if length is None:
+            length = type(index).from_sign("0+")
+        may_fail = (True in index.compare(zero, jvm.CmpOpr.Lt)
+                    or True in index.compare(length, jvm.CmpOpr.Ge))
+        may_succeed = (True in index.compare(zero, jvm.CmpOpr.Ge)
+                       and True in index.compare(length, jvm.CmpOpr.Lt))
+        return may_fail, may_succeed
 
     def widen(self, joined):
         before_arrays = dict(self.arrays)
@@ -215,7 +246,7 @@ def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
         return []
 
     length = finding.array_length
-    if isinstance(length, (SignInterval, SignIntervalList)):
+    if isinstance(length, (SignInterval, ListDomain)):
         length = length.interval
     if not isinstance(length, Interval):
         return []
@@ -292,7 +323,7 @@ def manystep(
                 value = domain.abstract([StackInt(v)])
 
             elif isinstance(t, jvm.Reference) or str(t).startswith(("L", "[")):
-                value = domain.from_sign("0" if v == 0 else "+")
+                value = domain.from_sign("0") if v == 0 else non_null_reference(domain)
 
             else:
                 raise NotImplementedError(f"unsupported push type {t}")
@@ -300,15 +331,14 @@ def manystep(
             yield (pc + 1, state.push(value))
 
         case jvm.NewArray(type=t, dim=1) if (isinstance(t, jvm.Int)
-                or domain is SignIntervalList and isinstance(t, jvm.Char)):
+                or issubclass(domain, ListDomain) and isinstance(t, jvm.Char)):
             [size],after = state.pop(1)
             if True in size.compare(zero, jvm.CmpOpr.Lt):
                 yield "negative array size"
             if True in size.compare(zero, jvm.CmpOpr.Ge):
-                reference = domain.from_sign("+")
+                reference = non_null_reference(domain, pc)
                 length = size.assume(zero, jvm.CmpOpr.Ge)
-                if domain is SignIntervalList:
-                    reference = SignIntervalList(reference.scalar, frozenset([pc]))
+                if issubclass(domain, ListDomain):
                     summary = ListValue(length.interval, Interval(0, 0))
                     old = dict(after.arrays).get(pc, ListValue.bot())
                     after = after.with_array(pc, old | summary)
@@ -317,23 +347,19 @@ def manystep(
                     yield (pc+1, after.push(reference, length=length))
 
         case jvm.ArrayStore(type=t) if (isinstance(t, jvm.Int)
-                or domain is SignIntervalList and isinstance(t, jvm.Char)):
+                or issubclass(domain, ListDomain) and isinstance(t, jvm.Char)):
             # The stack ends with the array reference, index, and value to write.
-            length = state.array_length(-3)
             [reference, index, value], after = state.pop(3)
             if reference.is_bottom() or index.is_bottom() or value.is_bottom():
                 return
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                if length is None:
-                    length = domain.from_sign("0+")
-                if (True in index.compare(zero, jvm.CmpOpr.Lt)
-                        or True in index.compare(length, jvm.CmpOpr.Ge)):
+                may_fail, may_succeed = state.check_bounds(-3, index, zero)
+                if may_fail:
                     yield "out of bounds"
-                if (True in index.compare(zero, jvm.CmpOpr.Ge)
-                        and True in index.compare(length, jvm.CmpOpr.Lt)):
-                    if domain is SignIntervalList:
+                if may_succeed:
+                    if issubclass(domain, ListDomain):
                         element = value.interval
                         if isinstance(t, jvm.Char) and not element <= Interval(0, 65535):
                             element = Interval(0, 65535)
@@ -352,30 +378,25 @@ def manystep(
 
         case jvm.ArrayLoad(type=jvm.Int() | jvm.Char()):
             # Before the pop, the array reference is just below the index.
-            length = state.array_length(-2)
             [reference, index], after = state.pop(2)
             if reference.is_bottom() or index.is_bottom():
                 return
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                known_length = length
-                if length is None:
-                    length = domain.from_sign("0+")
-                if (True in index.compare(zero, jvm.CmpOpr.Lt)
-                        or True in index.compare(length, jvm.CmpOpr.Ge)):
+                may_fail, may_succeed = state.check_bounds(-2, index, zero)
+                if may_fail:
                     '''This findings is where we save our possible problems..'''
                     if findings is not None:
                         findings[pc] = ArrayLoadFinding(
-                            pc, index, known_length
+                            pc, index, state.array_length(-2)
                         )
                     yield "out of bounds"
-                if (True in index.compare(zero, jvm.CmpOpr.Ge)
-                        and True in index.compare(length, jvm.CmpOpr.Lt)):
+                if may_succeed:
                     value = domain.top()
-                    if domain is SignIntervalList:
+                    if issubclass(domain, ListDomain):
                         summary = after.array_summary(reference.references)
-                        value = SignIntervalList(SignInterval(SignSet.top(), summary.load(index.interval)))
+                        value = domain.from_interval(summary.load(index.interval))
                     yield(pc+1,after.push(value))
         case jvm.Incr(index=i, amount=amount):
             value = state.load(i)
@@ -489,16 +510,15 @@ def initialstate(
                 case jpamb.case.Int(value=value):
                     locals[i] = domain.abstract([StackInt(int(value))])
                 case jpamb.case.Array(values=values):
-                    locals[i] = domain.from_sign("+")
-                    if domain is SignIntervalList:
-                        site = -(i + 1)  # Distinct from bytecode allocation sites.
+                    site = -(i + 1)  # Distinct from bytecode allocation sites.
+                    locals[i] = non_null_reference(domain, site)
+                    if issubclass(domain, ListDomain):
                         items = (StackInt(ord(v) if isinstance(v, str) else v) for v in values)
                         arrays[site] = ListValue.abstract([items])
-                        locals[i] = SignIntervalList(locals[i].scalar, frozenset([site]))
                     else:
                         lengths[i] = domain.abstract([StackInt(len(values))])
                 case jpamb.case.String():
-                    locals[i] = domain.from_sign("+")
+                    locals[i] = non_null_reference(domain)
 
                 case _:
                     raise NotImplementedError(f"Unsupported value {x!r}")
@@ -540,7 +560,7 @@ class AbstractInterpreter:
                     after = st
                 else:
                     after = before | st
-                    if (self.domain is SignIntervalList and pc_.method == pc.method
+                    if (issubclass(self.domain, ListDomain) and pc_.method == pc.method
                             and pc_.offset <= pc.offset):
                         after = before.widen(after)
                 if before is None or after != before:

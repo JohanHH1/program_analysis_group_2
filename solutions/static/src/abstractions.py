@@ -956,19 +956,109 @@ class ListValue(Abstraction, Lattice):
 
 
 @dataclass(frozen=True)
-class SignIntervalList(chooseDomain):
-    """Sign/interval values paired with possible heap allocation sites.
+class Constant(chooseDomain):
+    """Flat scalar for list-only execution. Non-null is an opaque JVM reference."""
+
+    value: int | Literal["unknown", "unreachable", "non-null"]
+
+    def __str__(self):
+        return str(self.value)
+
+    @classmethod
+    def top(cls):
+        return cls("unknown")
+
+    @classmethod
+    def bot(cls):
+        return cls("unreachable")
+
+    @classmethod
+    def abstract(cls, values):
+        result = cls.bot()
+        for value in values:
+            match value:
+                case jvms.StackInt(n):
+                    item = cls(n)
+                case jvms.StackReference(address):
+                    item = cls("non-null") if address else cls(0)
+                case _:
+                    raise NotImplementedError(f"Unsupported value {value!r}")
+            result = result | item
+        return result
+
+    @classmethod
+    def from_sign(cls, code):
+        return cls.from_interval(Interval.from_sign(code))
+
+    @classmethod
+    def from_interval(cls, bounds):
+        if bounds.is_bottom():
+            return cls.bot()
+        if bounds.min is not None and bounds.min == bounds.max:
+            return cls(bounds.min)
+        return cls.top()
+
+    @property
+    def interval(self):
+        if isinstance(self.value, int):
+            return Interval(self.value, self.value)
+        if self.value == "non-null":
+            return Interval(1, None)
+        return Interval.bot() if self.is_bottom() else Interval.top()
+
+    def __contains__(self, value):
+        return type(self).abstract([value]) <= self
+
+    def __lt__(self, other):
+        return self != other and (self.is_bottom() or other == self.top())
+
+    def __gt__(self, other):
+        return other < self
+
+    def __or__(self, other):
+        if self == other or other.is_bottom():
+            return self
+        return other if self.is_bottom() else self.top()
+
+    def __and__(self, other):
+        if self == other or other == self.top():
+            return self
+        return other if self == self.top() else self.bot()
+
+    def arithmetic(self, other, opr):
+        if (opr == jvm.BinaryOpr.Rem and isinstance(self.value, int)
+                and isinstance(other.value, int) and other.value != 0):
+            remainder = abs(self.value) % abs(other.value)
+            return type(self)(-remainder if self.value < 0 else remainder), set()
+        bounds, errors = self.interval.arithmetic(other.interval, opr)
+        return self.from_interval(bounds), errors
+
+    def compare(self, other, opr):
+        return self.interval.compare(other.interval, opr)
+
+    def assume(self, other, opr, truth=True):
+        bounds = self.interval.assume(other.interval, opr, truth)
+        if bounds.is_bottom():
+            return self.bot()
+        return self.from_interval(bounds) if self == self.top() else self
+
+
+@dataclass(frozen=True)
+class ListDomain(chooseDomain):
+    """Scalar values paired with possible heap allocation sites.
 
     None means unknown sites; a finite set is ordered by inclusion. Heap
     contents live in State so aliases always observe the same updates.
     """
 
-    scalar: SignInterval
+    scalar_domain = chooseDomain
+    scalar: chooseDomain
     references: frozenset[object] | None = None
 
     def __post_init__(self):
         # Only positive reference values can designate a heap site.
-        if 1 not in self.scalar.sign.signs:
+        upper = self.interval.max
+        if upper is not None and upper <= 0:
             object.__setattr__(self, "references", frozenset())
 
     def __str__(self):
@@ -979,19 +1069,24 @@ class SignIntervalList(chooseDomain):
 
     @classmethod
     def abstract(cls, values) -> Self:
-        return cls(SignInterval.abstract(values))
+        return cls(cls.scalar_domain.abstract(values))
 
     @classmethod
     def from_sign(cls, code: str) -> Self:
-        return cls(SignInterval.from_sign(code))
+        return cls(cls.scalar_domain.from_sign(code))
+
+    @classmethod
+    def reference(cls, site=None):
+        sites = None if site is None else frozenset([site])
+        return cls(cls.non_null_scalar, sites)
 
     @classmethod
     def top(cls) -> Self:
-        return cls(SignInterval.top())
+        return cls(cls.scalar_domain.top())
 
     @classmethod
     def bot(cls) -> Self:
-        return cls(SignInterval.bot())
+        return cls(cls.scalar_domain.bot())
 
     def is_bottom(self) -> bool:
         return self.scalar.is_bottom()
@@ -1000,15 +1095,17 @@ class SignIntervalList(chooseDomain):
         return value in self.scalar
 
     @property
-    def sign(self):
-        return self.scalar.sign
+    @abstractmethod
+    def interval(self) -> Interval:
+        """Project the scalar to the interval used in array summaries."""
 
-    @property
-    def interval(self):
-        return self.scalar.interval
+    @classmethod
+    @abstractmethod
+    def from_interval(cls, bounds: Interval) -> Self:
+        """Read an array length or element into this scalar domain."""
 
     def __or__(self, other: Self) -> Self:
-        if not isinstance(other, SignIntervalList):
+        if type(other) is not type(self):
             return NotImplemented
         if self.is_bottom():
             return other
@@ -1018,14 +1115,14 @@ class SignIntervalList(chooseDomain):
         return type(self)(self.scalar | other.scalar, refs)
 
     def __and__(self, other: Self) -> Self:
-        if not isinstance(other, SignIntervalList):
+        if type(other) is not type(self):
             return NotImplemented
         refs = (other.references if self.references is None else self.references
                 if other.references is None else self.references & other.references)
         return type(self)(self.scalar & other.scalar, refs)
 
     def __lt__(self, other: Self) -> bool:
-        if not isinstance(other, SignIntervalList):
+        if type(other) is not type(self):
             return NotImplemented
         if self.is_bottom():
             return not other.is_bottom()
@@ -1037,7 +1134,7 @@ class SignIntervalList(chooseDomain):
         return self != other
 
     def __gt__(self, other: Self) -> bool:
-        if not isinstance(other, SignIntervalList):
+        if type(other) is not type(self):
             return NotImplemented
         return other < self
 
@@ -1046,17 +1143,87 @@ class SignIntervalList(chooseDomain):
         return type(self)(result), errors
 
     def widen(self, other: Self) -> Self:
-        if self.is_bottom():
-            return other
-        joined = self | other
-        return type(self)(SignInterval(joined.sign, widen_interval(self.interval, joined.interval)),
-                          joined.references)
+        return self | other
 
     def compare(self, other: Self, opr: jvm.CmpOpr) -> Iterable[bool]:
         return self.scalar.compare(other.scalar, opr)
 
     def assume(self, other: Self, opr: jvm.CmpOpr, truth: bool = True) -> Self:
         return type(self)(self.scalar.assume(other.scalar, opr, truth), self.references)
+
+
+class ListOnly(ListDomain):
+    scalar_domain = Constant
+    non_null_scalar = Constant("non-null")
+
+    @property
+    def interval(self):
+        return self.scalar.interval
+
+    @classmethod
+    def from_interval(cls, bounds):
+        return cls(Constant.from_interval(bounds))
+
+
+class SignList(ListDomain):
+    scalar_domain = SignSet
+    non_null_scalar = SignSet.from_sign("+")
+
+    @property
+    def interval(self):
+        code = "".join(s for n, s in [(-1, "-"), (0, "0"), (1, "+")] if n in self.scalar.signs)
+        return Interval.from_sign(code)
+
+    @classmethod
+    def from_interval(cls, bounds):
+        signs = set()
+        if not bounds.is_bottom():
+            if bounds.min is None or bounds.min < 0:
+                signs.add(-1)
+            if jvms.StackInt(0) in bounds:
+                signs.add(0)
+            if bounds.max is None or bounds.max > 0:
+                signs.add(1)
+        return cls(SignSet(frozenset(signs)))
+
+
+class IntervalList(ListDomain):
+    scalar_domain = Interval
+    non_null_scalar = Interval.from_sign("+")
+
+    @property
+    def interval(self):
+        return self.scalar
+
+    @classmethod
+    def from_interval(cls, bounds):
+        return cls(bounds)
+
+    def widen(self, other):
+        joined = self | other
+        return type(self)(widen_interval(self.interval, joined.interval), joined.references)
+
+
+class SignIntervalList(ListDomain):
+    scalar_domain = SignInterval
+    non_null_scalar = SignInterval.from_sign("+")
+
+    @property
+    def sign(self):
+        return self.scalar.sign
+
+    @property
+    def interval(self):
+        return self.scalar.interval
+
+    @classmethod
+    def from_interval(cls, bounds):
+        return cls(SignInterval(SignSet.top(), bounds))
+
+    def widen(self, other):
+        joined = self | other
+        return type(self)(SignInterval(joined.sign, widen_interval(self.interval, joined.interval)),
+                          joined.references)
 
 
 def widen_interval(before: Interval, after: Interval) -> Interval:

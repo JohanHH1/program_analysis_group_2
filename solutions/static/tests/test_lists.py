@@ -160,3 +160,61 @@ def test_char_store_narrows_to_java_char_range():
     value = after.array_summary(ref.references).load(I(0, 0))
     assert StackInt(65535) in value
     assert StackInt(-1) not in value
+
+
+@pytest.mark.parametrize("domain, expected", [
+    (ab.ListOnly, ab.Constant.top()),
+    (ab.SignList, ab.SignSet.from_sign("-+")),
+    (ab.IntervalList, I(-2, 2)),
+    (D, ab.SignInterval(ab.SignSet.from_sign("-+"), I(-2, 2))),
+])
+def test_scalar_precision_with_shared_array_heap(domain, expected):
+    left, right = (domain.abstract([StackInt(n)]) for n in (-2, 2))
+    joined = left | right
+    assert joined.scalar == expected
+    assert joined == domain.abstract([StackInt(-2), StackInt(2)])
+    assert domain.from_interval(I(7, 7)) == domain.abstract([StackInt(7)])
+    _, errors = right.arithmetic(joined, jvm.BinaryOpr.Div)
+    assert errors == ({"divide by zero"} if domain in (ab.ListOnly, ab.IntervalList) else set())
+
+
+@pytest.mark.parametrize("domain", [ab.ListOnly, ab.SignList, ab.IntervalList, D])
+def test_list_modes_use_heap_bounds_before_converting_length(domain):
+    # Even sign-only indices known to be positive cannot fit into a length of at most one.
+    ref = domain.reference("a")
+    state = State((), (ref,), arrays=(("a", L(I(0, 1), I(7, 7))),))
+    index = domain.abstract([StackInt(2)])
+    zero = domain.abstract([StackInt(0)])
+    assert state.check_bounds(-1, index, zero) == (True, False)
+
+
+def test_list_only_keeps_reference_nullness_separate_from_integer_constants():
+    ref = jvm.state.StackReference(5)
+    non_null = ab.Constant.abstract([ref])
+    assert ref in non_null
+    assert StackInt(5) in ab.Constant.from_sign("+")
+    assert StackInt(5) not in non_null
+    assert ab.Constant.abstract([StackInt(3), StackInt(5)]) == ab.Constant.top()
+    assert ab.Constant.abstract([jvm.state.StackReference(0)]) == ab.Constant(0)
+
+
+def test_list_only_constant_remainder_uses_jvm_sign():
+    assert ab.Constant(-7).arithmetic(ab.Constant(3), jvm.BinaryOpr.Rem) == (ab.Constant(-1), set())
+    assert ab.Constant(7).arithmetic(ab.Constant(0), jvm.BinaryOpr.Rem) == (
+        ab.Constant.bot(), {"divide by zero"}
+    )
+
+
+@pytest.mark.parametrize("domain, expected", [
+    (ab.ListOnly, ab.Constant.top()),
+    (ab.SignList, ab.SignSet.from_sign("+")),
+    (ab.IntervalList, I(2, 5)),
+    (D, ab.SignInterval(ab.SignSet.from_sign("+"), I(2, 5))),
+])
+def test_array_load_projects_element_into_selected_scalar(domain, expected):
+    ref = domain.reference("a")
+    index = domain.abstract([StackInt(0)])
+    state = State((), (ref, index), arrays=(("a", L(I(1, 1), I(2, 5))),))
+    pc = PC(jvm.AbsMethodID.decode("jpamb.cases.Arrays.arrayInBounds:()V"), 0)
+    [(_, after)] = manystep({pc: jvm.ArrayLoad(jvm.Int(), offset=0)}, pc, state, domain)
+    assert after.stack[-1].scalar == expected

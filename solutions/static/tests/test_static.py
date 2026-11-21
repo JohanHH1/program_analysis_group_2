@@ -83,7 +83,9 @@ def test_trace_hides_provenance_metadata():
 
 @pytest.mark.parametrize("name, domain", [
     ("sign", ab.SignSet), ("interval", ab.Interval), ("combined", ab.SignInterval),
-    ("list", ab.SignIntervalList),
+    ("list", ab.SignIntervalList), ("sign+interval+list", ab.SignIntervalList),
+    ("list-only", ab.ListOnly), ("sign+list", ab.SignList),
+    ("interval+list", ab.IntervalList), ("sign+interval", ab.SignInterval),
 ])
 def test_domain_selection(monkeypatch, name, domain):
     monkeypatch.setenv("JPAMB_DOMAIN", name)
@@ -97,7 +99,7 @@ def test_default_domain_is_combined(monkeypatch):
 
 def test_invalid_domain_has_a_clear_error(monkeypatch):
     monkeypatch.setenv("JPAMB_DOMAIN", "unknown")
-    with pytest.raises(ValueError, match="sign, interval, combined, or list"):
+    with pytest.raises(ValueError, match=r"Unknown JPAMB_DOMAIN .*list-only.*sign\+list"):
         selected_domain()
 
 

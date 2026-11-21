@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 import jpamb
-from abstractions import Interval, SignInterval, SignIntervalList
+from abstractions import Interval, IntervalList, ListOnly, SignList, SignInterval, SignIntervalList
 from static import AbstractInterpreter, boundary_inputs
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -33,11 +33,12 @@ def run_array_case(method, inputs, domain):
 
 
 @pytest.mark.parametrize('method, inputs, expected', PARAMS)
-def test_built_array_case(method, inputs, expected):
-    outcomes, _ = run_array_case(method, jpamb.Input.decode(inputs), SignIntervalList)
+@pytest.mark.parametrize("domain", [ListOnly, SignList, IntervalList, SignIntervalList])
+def test_built_array_case(method, inputs, expected, domain):
+    outcomes, _ = run_array_case(method, jpamb.Input.decode(inputs), domain)
     assert expected in outcomes, 'analysis missed the declared concrete outcome'
     name = method.split('.')[-1].split(':')[0]
-    if name not in {'arrayContent', 'arraySumIsLarge', 'binarySearch'}:
+    if domain is SignIntervalList and name not in {'arrayContent', 'arraySumIsLarge', 'binarySearch'}:
         assert outcomes == {expected}
 
 

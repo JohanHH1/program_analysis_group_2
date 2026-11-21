@@ -8,9 +8,29 @@ jpamb analyse static-analysis
 JPAMB_DOMAIN=list jpamb analyse static-analysis
 ```
 
-The default is `combined`, the existing sign/interval reduced product.
-Set `JPAMB_DOMAIN` to `sign`, `interval`, `combined`, or `list` for analysis
-or traces. To compare the outcomes for one method, run
+Set `JPAMB_DOMAIN` for either `jpamb analyse` or `jpamb interpret --abstract`.
+Each row selects a distinct analysis.
+
+| Selector | Integer locals and stack | Array tracking |
+| --- | --- | --- |
+| `sign` | Signs | Existing length tracking |
+| `interval` | Intervals | Existing length tracking |
+| `list-only` | Exact constants or unknown | List heap |
+| `sign+interval` (also `combined`, the default) | Reduced sign/interval product | Existing length tracking |
+| `sign+list` | Signs | List heap |
+| `interval+list` | Intervals | List heap |
+| `sign+interval+list` (also `list`) | Reduced sign/interval product | List heap |
+
+To run the same analysis and interpreter benchmarks for each subset:
+
+```sh
+for domain in sign interval list-only sign+interval sign+list interval+list sign+interval+list; do
+  JPAMB_DOMAIN="$domain" jpamb analyse static-analysis
+  JPAMB_DOMAIN="$domain" jpamb interpret --abstract static-interpreter
+done
+```
+
+For a quick comparison on one method, run
 
 ```sh
 JPAMB_DOMAIN=combined static-analysis 'jpamb.cases.Arrays.arrayContentAboveMinus13:()V'
@@ -21,21 +41,27 @@ Both report `ok;maybe`. The assertion checks that each element is at least
 −13. Tracking the stored values changes `assertion error;maybe` to
 `assertion error;no`.
 
-## What list mode tracks
+## What the list heap tracks
 
 `ListValue` models one-dimensional Java integer and character arrays.
 It records a length interval and an interval covering all element values.
-For an exact length up to 64 it also tracks each slot. `SignIntervalList`
-wraps the existing scalar domain with possible array identities. Concrete
-input arrays have identities by parameter position. Allocations use the
+For an exact length up to 64 it also tracks each slot. Each list-enabled
+domain pairs its selected scalar representation with possible array identities.
+Concrete input arrays have identities by parameter position. Allocations use the
 bytecode instruction as their identity, so repeated allocations there share
 one summary. Aliases read and write that summary. Stores join the new value
 with previous contents. Calls forget element contents on the caller's
 continuation and retain lengths.
 
-The analyzer checks the scalar index against the array length. Stores copy
-the scalar value's interval into the heap. Loads and array lengths turn the
-resulting interval back into a sign/interval value for arithmetic and branches.
+The heap uses intervals for lengths and elements in every list-enabled mode.
+Stores convert the selected scalar to an interval. Bounds checks compare the
+index with the heap length. Loads and `arraylength` convert a heap interval
+back into the selected scalar representation. For example, loading an element
+in `[2, 5]` gives unknown in `list-only`, positive in `sign+list`, and
+`[2, 5]` in `interval+list`. List-only keeps an opaque non-null value for
+references and uses constant propagation for integer bytecode. Joining
+different integer constants produces unknown.
+
 A trace shows the current heap summary alongside each known reference, e.g.
 
 ```sh
@@ -53,4 +79,13 @@ Run the static solution tests from the repository root with
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=solutions/static/src:src .venv/bin/python -m pytest solutions/static/tests -q
+```
+
+To run the compiled array corpus tests for a single list-enabled mode, use its
+pytest parameter name (one of `ListOnly`, `SignList`, `IntervalList`, or
+`SignIntervalList`). For list-only mode, run
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=solutions/static/src:src .venv/bin/python -m pytest \
+  solutions/static/tests/test_arrays_integration.py -k 'test_built_array_case and ListOnly' -q
 ```
