@@ -136,11 +136,45 @@ def join_length(left, right):
     return None if left is None or right is None else left | right
 
 
+@dataclass(frozen=True)
+class ArrayLoadFinding:
+    """THIS IS EVIDENCE BEHIND EACH POSSIBLE ARRAY READ ERROR!!,
+    Holds instruction location, abstract index value and remembered array length :)
+    """
+    pc: PC
+    index: chooseDomain
+    array_length: chooseDomain | None
+
+
+def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
+    """this is just a simple boundary input prototype for now for one test.
+    we use this to find boundary inputs (based on indexes) that might be interesting to
+    further look into.
+    """
+    if str(finding.pc.method) != "jpamb.cases.Arrays.unsafeExample:(I)I":
+        return []
+
+    length = finding.array_length
+    if isinstance(length, SignInterval):
+        length = length.interval
+    if not isinstance(length, Interval):
+        return []
+    if not isinstance(length.min, int) or length.min != length.max:
+        return []
+    if not 0 <= length.min <= (1 << 31) - 1:
+        return []
+
+    size = length.min
+    # Just below/at the lower boundary, then just below/at the upper boundary.
+    return sorted({-1, 0, size - 1, size})
+
+
 def manystep(
     bc: jpamb.Bytecode,
     pc: PC,
     state: State,
-    domain: type[chooseDomain] = SignInterval
+    domain: type[chooseDomain] = SignInterval,
+    findings: dict[PC, ArrayLoadFinding] | None = None,
 ) -> Iterable[tuple[PC, object] | str]:
     opr = bc[pc]
     zero = domain.abstract([StackInt(0)])
@@ -255,6 +289,11 @@ def manystep(
                     length = domain.from_sign("0+")
                 if (True in index.compare(zero, jvm.CmpOpr.Lt)
                         or True in index.compare(length, jvm.CmpOpr.Ge)):
+                    '''This findings is where we save our possible problems..'''
+                    if findings is not None:
+                        findings[pc] = ArrayLoadFinding(
+                            pc, index, state.stack_lengths[-2]
+                        )
                     yield "out of bounds"
                 if (True in index.compare(zero, jvm.CmpOpr.Ge)
                         and True in index.compare(length, jvm.CmpOpr.Lt)):
@@ -384,6 +423,7 @@ class AbstractInterpreter:
     worklist: deque[PC]
     states: dict[PC, State]
     domain: type[chooseDomain] = SignInterval
+    findings: dict[PC, ArrayLoadFinding] = field(default_factory=dict)
     #abstraction: abstraction
     @staticmethod
     def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=SignInterval):
@@ -399,7 +439,7 @@ class AbstractInterpreter:
 
         finals = set()
 
-        for res in manystep(self.bc, pc, self.states[pc], self.domain):
+        for res in manystep(self.bc, pc, self.states[pc], self.domain, self.findings):
             if isinstance(res, str):
                 finals.add(res)
             else:
@@ -474,6 +514,22 @@ def analyse():
     while ai.worklist:
         _pc, finals = ai.step()
         final |= finals
+
+    '''This is for printing errors we find.'''
+    for finding in ai.findings.values():
+        length = finding.array_length
+        print(
+            f"Possible array-read bounds error at {finding.pc}: "
+            f"index={finding.index}, "
+            f"array length={length if length is not None else 'unknown'}",
+            file=sys.stderr,
+        )
+        candidates = boundary_inputs(finding)
+        if candidates:
+            print(
+                f"Candidate boundary inputs (not executed): {candidates}",
+                file=sys.stderr,
+            )
 
     if not final and not ai.worklist:
         final.add("*")
