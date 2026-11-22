@@ -236,8 +236,10 @@ class ArrayLoadFinding:
     pc: PC
     index: chooseDomain
     array_length: chooseDomain | None
-    # 0 means index=input; 1 means index=input+1; None means not recognised.
+    # The recognized index is input * input_multiplier + input_offset.
     input_offset: int | None = None
+    input_multiplier: int = 1
+    is_store: bool = False
 
 
 def integer_input_slot(methodid: jvm.AbsMethodID) -> int | None:
@@ -252,14 +254,12 @@ def integer_input_slot(methodid: jvm.AbsMethodID) -> int | None:
     return None
 
 
-def index_input_offset(bc: jpamb.Bytecode, pc: PC, state: State) -> int | None:
-    """Recognise direct input or like index = input + 1."""
+def index_input_transform(bc: jpamb.Bytecode, pc: PC, state: State) -> tuple[int, int] | None:
+    """Recognise direct input, input + 1, or input multiplied by a constant."""
     input_slot = integer_input_slot(pc.method)
     if input_slot is None:
         return None
     origin = state.origins[-1]
-    if origin is None:
-        return None
 
     method = bc.getmethod(pc.method)
     # Reject even writes after the access: a simple conservative first check.
@@ -271,29 +271,43 @@ def index_input_offset(bc: jpamb.Bytecode, pc: PC, state: State) -> int | None:
     if "static" not in metadata["access"]:
         return None
     if origin == input_slot:
-        return 0
+        return (1, 0)
 
-    # Only one assignment to the index local, with no branches before the read.
-    writes = [i for i, op in enumerate(method.opcodes)
-              if isinstance(op, (jvm.Store, jvm.Incr)) and op.index == origin]
-    if len(writes) != 1 or not 3 <= writes[0] < pc.offset:
+    # Match either an expression immediately before the read or one assignment
+    # to the index local, with no branches before the read.
+    if origin is None:
+        assignment = pc.offset
+    else:
+        writes = [i for i, op in enumerate(method.opcodes)
+                  if isinstance(op, (jvm.Store, jvm.Incr)) and op.index == origin]
+        if len(writes) != 1 or not 3 <= writes[0] < pc.offset:
+            return None
+        assignment = writes[0]
+        if not isinstance(method.opcodes[assignment], jvm.Store):
+            return None
+    if assignment < 3:
         return None
     if any(isinstance(op, (jvm.If, jvm.Ifz, jvm.Goto))
            for op in method.opcodes[:pc.offset]):
-        return None
-    assignment = writes[0]
-    if not isinstance(method.opcodes[assignment], jvm.Store):
         return None
     match method.opcodes[assignment - 3:assignment]:
         case [jvm.Load(type=jvm.Int(), index=loaded_slot),
               jvm.Push(type=jvm.Int(), value=1),
               jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Add)] if loaded_slot == input_slot:
-            return 1
+            return (1, 1)
+        case [jvm.Load(type=jvm.Int(), index=loaded_slot),
+              jvm.Push(type=jvm.Int(), value=constant),
+              jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Mul)] if loaded_slot == input_slot:
+            return (constant, 0)
+        case [jvm.Push(type=jvm.Int(), value=constant),
+              jvm.Load(type=jvm.Int(), index=loaded_slot),
+              jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Mul)] if loaded_slot == input_slot:
+            return (constant, 0)
     return None
 
 
 def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
-    """Translate index boundaries into inputs using the recognised addition."""
+    """Translate index boundaries into inputs for the recognized expression."""
     if finding.input_offset is None:
         return []
 
@@ -307,10 +321,21 @@ def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
     if not 0 <= length.min <= (1 << 31) - 1:
         return []
 
-    size = length.min
-    # Just below/at the lower boundary, then just below/at the upper boundary.
-    return sorted({index - finding.input_offset for index in (-1, 0, size - 1, size)
-                   if -(1 << 31) <= index - finding.input_offset <= (1 << 31) - 1})
+    multiplier = finding.input_multiplier
+    if multiplier == 0:
+        return []
+
+    candidates = set()
+    for index in (-1, 0, length.min - 1, length.min):
+        numerator = index - finding.input_offset
+        lower = numerator // multiplier
+        upper = -(-numerator // multiplier)
+        for value in (lower, upper):
+            actual_index = value * multiplier + finding.input_offset
+            if (-(1 << 31) <= value < (1 << 31)
+                    and -(1 << 31) <= actual_index < (1 << 31)):
+                candidates.add(value)
+    return sorted(candidates)
 
 
 @dataclass(frozen=True)
@@ -465,6 +490,18 @@ def manystep(
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
                 may_fail, may_succeed = state.check_bounds(-3, index, zero)
                 if may_fail:
+                    if findings is not None:
+                        length = state.array_length(-3)
+                        if isinstance(reference, ListDomain) and reference.references:
+                            length = state.array_summary(reference.references).length
+                        _, index_state = state.pop(1)
+                        transform = index_input_transform(bc, pc, index_state)
+                        findings[pc] = ArrayLoadFinding(
+                            pc, index, length,
+                            input_offset=transform[1] if transform is not None else None,
+                            input_multiplier=transform[0] if transform is not None else 1,
+                            is_store=True,
+                        )
                     yield "out of bounds"
                 if may_succeed:
                     if issubclass(domain, ListDomain):
@@ -499,9 +536,11 @@ def manystep(
                         length = state.array_length(-2)
                         if isinstance(reference, ListDomain) and reference.references:
                             length = state.array_summary(reference.references).length
+                        transform = index_input_transform(bc, pc, state)
                         findings[pc] = ArrayLoadFinding(
                             pc, index, length,
-                            input_offset=index_input_offset(bc, pc, state),
+                            input_offset=transform[1] if transform is not None else None,
+                            input_multiplier=transform[0] if transform is not None else 1,
                         )
                     yield "out of bounds"
                 if may_succeed:
@@ -784,14 +823,39 @@ def analyse():
     '''This is for printing errors we find.'''
     for finding in ai.findings.values():
         length = finding.array_length
+        operation = "write" if finding.is_store else "read"
         print(
-            f"Possible array-read bounds error at {finding.pc}: "
+            f"Possible array-{operation} bounds error at {finding.pc}: "
             f"index={finding.index}, "
             f"array length={length if length is not None else 'unknown'}",
             file=sys.stderr,
         )
+        print(
+            "Cause: the index may be negative or greater than or equal to the array length.",
+            file=sys.stderr,
+        )
+        print(
+            "Suggested correction: check that 0 <= index < array.length before "
+            f"{'writing' if finding.is_store else 'reading'}.",
+            file=sys.stderr,
+        )
         candidates = boundary_inputs(finding)
-        if candidates:
+        if finding.input_offset is None:
+            print(
+                "Boundary tests unavailable: the input shape or index expression is not supported.",
+                file=sys.stderr,
+            )
+        elif finding.input_multiplier == 0:
+            print(
+                "Boundary tests unavailable: multiplying by zero makes the index constant.",
+                file=sys.stderr,
+            )
+        elif not candidates:
+            print(
+                "Boundary tests unavailable: the array length is not a known supported constant.",
+                file=sys.stderr,
+            )
+        else:
             print(
                 f"Candidate boundary inputs: {candidates}",
                 file=sys.stderr,
@@ -799,6 +863,12 @@ def analyse():
             scenario_length = arguments.array_length if finding.pc.method == methodid else None
             results = run_boundary_tests(bc, finding, array_length=scenario_length)
             ai.boundary_results[finding.pc] = results
+            if not results:
+                print(
+                    "Boundary tests unavailable: concrete array input requires --array-length "
+                    "for the entry method.",
+                    file=sys.stderr,
+                )
             for result in results:
                 print(
                     f"Boundary test input={result.input_value}: "

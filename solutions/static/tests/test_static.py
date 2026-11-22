@@ -5,9 +5,9 @@ import pytest
 from nab_example import run_example
 from static import State, interpret, selected_domain
 
-from jpamb.interpret import Response
 import jvm
 import sexpr
+from jpamb.interpret import Response
 from jvm.state import StackInt
 
 DOMAINS = [ab.SignSet, ab.Interval, ab.SignInterval, ab.SignIntervalList]
@@ -97,13 +97,20 @@ def test_trace_hides_provenance_metadata():
     assert "{+}@3:3" in trace
 
 
-@pytest.mark.parametrize("name, domain", [
-    ("sign", ab.SignSet), ("interval", ab.Interval), ("combined", ab.SignInterval),
-    ("list", ab.SignIntervalList), ("sign+interval+list", ab.SignIntervalList),
-    ("list-only", ab.ListOnly), ("sign+list", ab.SignList),
-    ("interval+list", ab.IntervalList), ("sign+interval", ab.SignInterval),
-])
-
+@pytest.mark.parametrize(
+    "name, domain",
+    [
+        ("sign", ab.SignSet),
+        ("interval", ab.Interval),
+        ("combined", ab.SignInterval),
+        ("list", ab.SignIntervalList),
+        ("sign+interval+list", ab.SignIntervalList),
+        ("list-only", ab.ListOnly),
+        ("sign+list", ab.SignList),
+        ("interval+list", ab.IntervalList),
+        ("sign+interval", ab.SignInterval),
+    ],
+)
 def test_domain_selection(monkeypatch, name, domain):
     monkeypatch.setenv("JPAMB_DOMAIN", name)
     assert selected_domain() is domain
@@ -116,14 +123,19 @@ def test_default_domain_is_combined(monkeypatch):
 
 def test_invalid_domain_has_a_clear_error(monkeypatch):
     monkeypatch.setenv("JPAMB_DOMAIN", "unknown")
-    with pytest.raises(ValueError, match=r"Unknown JPAMB_DOMAIN .*list-only.*sign\+list"):
+    with pytest.raises(
+        ValueError, match=r"Unknown JPAMB_DOMAIN .*list-only.*sign\+list"
+    ):
         selected_domain()
 
 
-@pytest.mark.parametrize("method, inputs, limit", [
-    ("jpamb.cases.Calls.allPrimesArePositive:(I)V", "(100)", 100),
-    ("jpamb.cases.Simple.justReturnNothing:()V", "()", 1),
-])
+@pytest.mark.parametrize(
+    "method, inputs, limit",
+    [
+        ("jpamb.cases.Calls.allPrimesArePositive:(I)V", "(100)", 100),
+        ("jpamb.cases.Simple.justReturnNothing:()V", "()", 1),
+    ],
+)
 def test_interpreter_respects_trace_limit(monkeypatch, capsys, method, inputs, limit):
     monkeypatch.setenv("JPAMB_DOMAIN", "list")
     monkeypatch.setattr(sys, "argv", ["static-interpreter", method, inputs, str(limit)])

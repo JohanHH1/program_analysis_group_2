@@ -1,0 +1,5 @@
+Concrete cases: 33, evaluated across four domains
+sign: correct detection=10, false alarm=17, missed error=0, correct no-warning=6, timeout=0
+interval: correct detection=10, false alarm=2, missed error=0, correct no-warning=21, timeout=0
+sign+interval: correct detection=10, false alarm=2, missed error=0, correct no-warning=21, timeout=0
+sign+interval+list: correct detection=10, false alarm=2, missed error=0, correct no-warning=21, timeout=0

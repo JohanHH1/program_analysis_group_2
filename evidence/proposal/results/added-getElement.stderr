@@ -1,0 +1,89 @@
+Analysis scenario: non-null int[5]; integer input unknown
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:7:
+ > return:I
+Possible array-read bounds error at jpamb.cases.Arrays.getElement:([II)I:6: index={-0+}@-inf:inf, array length=5:5
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Candidate boundary inputs: [-2, -1, 3, 4]
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:7:
+ > return:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:7:
+ > return:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Boundary test input=-2: arguments=([I:0, 0, 0, 0, 0], -2); outcome=out of bounds; steps=7; reached access=True; confirmed bounds error=True
+Boundary test input=-1: arguments=([I:0, 0, 0, 0, 0], -1); outcome=ok; steps=8; reached access=True; confirmed bounds error=False
+Boundary test input=3: arguments=([I:0, 0, 0, 0, 0], 3); outcome=ok; steps=8; reached access=True; confirmed bounds error=False
+Boundary test input=4: arguments=([I:0, 0, 0, 0, 0], 4); outcome=out of bounds; steps=7; reached access=True; confirmed bounds error=True

@@ -1,0 +1,34 @@
+┌ Getting info about interpreter
+│ [32m[+][0m Ran static-interpreter info
+└ Getting info about interpreter
+[32m[+][0m Trying to read state from cache
+[32m[+][0m Experiment 1/7 jpamb.cases.Arrays.arrayContentAboveMinus13!()V
+[32m[+][0m Experiment 2/7 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Experiment 3/7 jpamb.cases.Arrays.getElementAtInputIndex!(-1)I
+[32m[+][0m Experiment 4/7 jpamb.cases.Arrays.getElementAtInputIndex!(0)I
+[32m[+][0m Experiment 5/7 jpamb.cases.Arrays.getElementAtInputIndex!(4)I
+[32m[+][0m Experiment 6/7 jpamb.cases.Arrays.getElementAtInputIndex!(5)I
+[32m[+][0m Experiment 7/7 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+Cmd:           static-interpreter
+Analysis:
+ Name:         static
+ Version:      1.0
+ Group:        super duper cool gruppen
+ Tags:         ('static', 'python', 'ListOnly')
+ System:       Linux-7.0.0-38-generic-x86_64-with-glibc2.39
+Experiments:   7
+Max Steps:     100
+Timeout:       2.0
+Abstract:      True
+
+Experiment                      Steps  Valid
+                                            
+jpamb.cases.Arrays                          
+  arrayContentAboveMinus13:()      58  ok   
+  arrayContentAboveMinus13:ALL     58  ok   
+  getElementAtInputIndex:(-1)      27  ok   
+  getElementAtInputIndex:(0)       28  ok   
+  getElementAtInputIndex:(4)       28  ok   
+  getElementAtInputIndex:(5)       27  ok   
+  getElementAtInputIndex:ALL       29  ok   
+Total                             255  7/7  

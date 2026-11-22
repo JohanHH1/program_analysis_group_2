@@ -5,6 +5,8 @@ This module provides the basic data model for working with the JPAMB.
 
 """
 
+from __future__ import annotations
+
 import copy
 import json
 import subprocess
@@ -20,13 +22,20 @@ import runit
 import jvm
 import jvm.state
 import sexpr
-from jpamb import interpret
 from jpamb.analyse import QUERIES as QUERIES
 from jpamb.case import Benchmark, Case, Control, Coverage, Experiment, Input
 from jpamb.report import AnalysisInfo as AnalysisInfo
 from jpamb.utils import DockerRunner, Effect, HealthChecker, HealthIssue
 
 __version__ = "0.8.0"
+
+
+def __getattr__(name):
+    if name == "interpret":
+        import importlib
+
+        return importlib.import_module(".interpret", __name__)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 @dataclass(frozen=True)

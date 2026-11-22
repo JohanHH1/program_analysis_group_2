@@ -1,0 +1,8 @@
+offset: PASS - all read finding fields present
+direct: PASS - all read finding fields present
+multiplied: PASS - all read finding fields present
+array input: PASS - all read finding fields present
+unknown length: PASS - all read finding fields present
+guarded: PASS - all read finding fields present
+array write: PASS - all write finding fields present
+safe: PASS - no bounds warning

@@ -1,0 +1,133 @@
+method,input,declared,java_result,domain,analysis_outcomes,bounds_classification
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,"([I:50, 100, 200])",ok,ok,sign,assertion error | ok | out of bounds,false alarm
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,"([I:50, 100, 200])",ok,ok,interval,assertion error | ok,correct no-warning
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,"([I:50, 100, 200])",ok,ok,sign+interval,assertion error | ok,correct no-warning
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,"([I:50, 100, 200])",ok,ok,sign+interval+list,assertion error | ok,correct no-warning
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,([I:]),assertion error,assertion error,sign,assertion error,correct no-warning
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,([I:]),assertion error,assertion error,interval,assertion error,correct no-warning
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,([I:]),assertion error,assertion error,sign+interval,assertion error,correct no-warning
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,([I:]),assertion error,assertion error,sign+interval+list,assertion error,correct no-warning
+jpamb.cases.Arrays.binarySearch:(I)V,(3),ok,ok,sign,assertion error | ok | out of bounds,false alarm
+jpamb.cases.Arrays.binarySearch:(I)V,(3),ok,ok,interval,assertion error | ok | out of bounds,timeout
+jpamb.cases.Arrays.binarySearch:(I)V,(3),ok,ok,sign+interval,assertion error | ok | out of bounds,timeout
+jpamb.cases.Arrays.binarySearch:(I)V,(3),ok,ok,sign+interval+list,assertion error | ok | out of bounds,false alarm
+jpamb.cases.Arrays.binarySearch:(I)V,(6),assertion error,assertion error,sign,assertion error | ok | out of bounds,false alarm
+jpamb.cases.Arrays.binarySearch:(I)V,(6),assertion error,assertion error,interval,assertion error | ok | out of bounds,timeout
+jpamb.cases.Arrays.binarySearch:(I)V,(6),assertion error,assertion error,sign+interval,assertion error | ok | out of bounds,timeout
+jpamb.cases.Arrays.binarySearch:(I)V,(6),assertion error,assertion error,sign+interval+list,assertion error | ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -1)",ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -1)",ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -1)",ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -1)",ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -2)",out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -2)",out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -2)",out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], -2)",out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 0)",ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 0)",ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 0)",ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 0)",ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 3)",ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 3)",ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 3)",ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 3)",ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 4)",out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 4)",out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 4)",out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElement:([II)I,"([I:10, 20, 30, 40, 50], 4)",out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(-1),out of bounds,out of bounds,sign,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(-1),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(-1),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(-1),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(0),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(0),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(0),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(0),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(1),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(1),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(1),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(1),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(2),out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(2),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(2),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,(2),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(-1),out of bounds,out of bounds,sign,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(-1),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(-1),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(-1),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(0),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(0),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(0),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(0),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(4),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(4),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(4),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(4),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(5),out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(5),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(5),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,(5),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.safeExample:(I)I,(-1),ok,ok,sign,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(-1),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(-1),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(-1),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(0),ok,ok,sign,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(0),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(0),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(0),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(4),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.safeExample:(I)I,(4),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(4),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(4),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(5),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.safeExample:(I)I,(5),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(5),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.safeExample:(I)I,(5),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(-1),ok,ok,sign,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(-1),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(-1),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(-1),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(0),ok,ok,sign,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(0),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(0),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(0),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(4),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.unsafeExample:(I)I,(4),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(4),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(4),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(5),out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.unsafeExample:(I)I,(5),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.unsafeExample:(I)I,(5),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.unsafeExample:(I)I,(5),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.unsafeExample:(I)I,(6),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.unsafeExample:(I)I,(6),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(6),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.unsafeExample:(I)I,(6),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-1),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-1),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-1),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-1),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-2),out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-2),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-2),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(-2),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(1),ok,ok,sign,ok | out of bounds,false alarm
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(1),ok,ok,interval,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(1),ok,ok,sign+interval,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(1),ok,ok,sign+interval+list,ok,correct no-warning
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(2),out of bounds,out of bounds,sign,ok | out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(2),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(2),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Arrays.varOutOfBounds:(I)I,(2),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(-1),assertion error,assertion error,sign,assertion error,correct no-warning
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(-1),assertion error,assertion error,interval,assertion error,correct no-warning
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(-1),assertion error,assertion error,sign+interval,assertion error,correct no-warning
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(-1),assertion error,assertion error,sign+interval+list,assertion error,correct no-warning
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(0),out of bounds,out of bounds,sign,out of bounds,correct detection
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(0),out of bounds,out of bounds,interval,out of bounds,correct detection
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(0),out of bounds,out of bounds,sign+interval,out of bounds,correct detection
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(0),out of bounds,out of bounds,sign+interval+list,out of bounds,correct detection
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(100),ok,ok,sign,divide by zero | ok | out of bounds,false alarm
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(100),ok,ok,interval,divide by zero | ok,timeout
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(100),ok,ok,sign+interval,divide by zero | ok,timeout
+jpamb.cases.Calls.allPrimesArePositive:(I)V,(100),ok,ok,sign+interval+list,divide by zero | ok,correct no-warning

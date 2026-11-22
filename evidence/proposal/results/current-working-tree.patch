@@ -1,0 +1,107 @@
+diff --git a/solutions/static/src/static.py b/solutions/static/src/static.py
+index 2a98f7e..e630631 100644
+--- a/solutions/static/src/static.py
++++ b/solutions/static/src/static.py
+@@ -788,8 +788,26 @@ def analyse():
+             f"array length={length if length is not None else 'unknown'}",
+             file=sys.stderr,
+         )
++        print(
++            "Cause: the index may be negative or greater than or equal to the array length.",
++            file=sys.stderr,
++        )
++        print(
++            "Suggested correction: check that 0 <= index < array.length before reading.",
++            file=sys.stderr,
++        )
+         candidates = boundary_inputs(finding)
+-        if candidates:
++        if finding.input_offset is None:
++            print(
++                "Boundary tests unavailable: the input shape or index expression is not supported.",
++                file=sys.stderr,
++            )
++        elif not candidates:
++            print(
++                "Boundary tests unavailable: the array length is not a known supported constant.",
++                file=sys.stderr,
++            )
++        else:
+             print(
+                 f"Candidate boundary inputs: {candidates}",
+                 file=sys.stderr,
+@@ -797,6 +815,12 @@ def analyse():
+             scenario_length = arguments.array_length if finding.pc.method == methodid else None
+             results = run_boundary_tests(bc, finding, array_length=scenario_length)
+             ai.boundary_results[finding.pc] = results
++            if not results:
++                print(
++                    "Boundary tests unavailable: concrete array input requires --array-length "
++                    "for the entry method.",
++                    file=sys.stderr,
++                )
+             for result in results:
+                 print(
+                     f"Boundary test input={result.input_value}: "
+diff --git a/solutions/static/tests/test_arrays_integration.py b/solutions/static/tests/test_arrays_integration.py
+index e4e06f6..b4b5beb 100644
+--- a/solutions/static/tests/test_arrays_integration.py
++++ b/solutions/static/tests/test_arrays_integration.py
+@@ -1,5 +1,8 @@
+ """Check the compiled JPAMB array corpus, including known precision limits."""
+ from pathlib import Path
++import os
++import subprocess
++import sys
+ 
+ import pytest
+ import jpamb
+@@ -65,16 +68,41 @@ def test_null_branch_preserves_the_other_branch_array_length():
+ 
+ 
+ @pytest.mark.parametrize("domain", [ListOnly, SignList, IntervalList, SignIntervalList])
+-def test_known_array_length_confirms_offset_boundaries(domain):
++@pytest.mark.parametrize("length, expected", [
++    (3, [(-2, "out of bounds", True), (-1, "ok", False),
++         (1, "ok", False), (2, "out of bounds", True)]),
++    (5, [(-2, "out of bounds", True), (-1, "ok", False),
++         (3, "ok", False), (4, "out of bounds", True)]),
++])
++def test_known_array_length_confirms_offset_boundaries(domain, length, expected):
+     suite, eff = jpamb.setup()
+     bc = jpamb.Bytecode(suite, eff, {})
+     method = jpamb.parse_methodid("jpamb.cases.Arrays.getElement:([II)I")
+-    ai = AbstractInterpreter.initial(bc, method, None, domain, array_lengths={0: 3})
++    ai = AbstractInterpreter.initial(bc, method, None, domain, array_lengths={0: length})
+     while ai.worklist:
+         ai.step()
+     [finding] = ai.findings.values()
+-    results = run_boundary_tests(bc, finding, array_length=3)
+-    assert [(r.input_value, r.outcome, r.confirmed_bounds_error) for r in results] == [
+-        (-2, "out of bounds", True), (-1, "ok", False),
+-        (1, "ok", False), (2, "out of bounds", True),
+-    ]
++    results = run_boundary_tests(bc, finding, array_length=length)
++    assert [(r.input_value, r.outcome, r.confirmed_bounds_error) for r in results] == expected
++    assert all(r.reached_access for r in results)
++
++
++@pytest.mark.parametrize("method, extra_args, message", [
++    ("getElement:([II)I", [],
++     "Boundary tests unavailable: the array length is not a known supported constant."),
++    ("getElementAtDoubledIndex:(I)I", [],
++     "Boundary tests unavailable: the input shape or index expression is not supported."),
++    ("getElement:([II)I", ["--array-length", "5"],
++     "confirmed bounds error=True"),
++])
++def test_analysis_reports_findings_and_boundary_status(method, extra_args, message):
++    command = [sys.executable, "-c", "from static import analyse; analyse()"]
++    command += extra_args + ["jpamb.cases.Arrays." + method]
++    result = subprocess.run(
++        command, cwd=ROOT, env={**os.environ, "JPAMB_DOMAIN": "list"},
++        text=True, capture_output=True, check=True,
++    )
++    assert "out of bounds;maybe" in result.stdout
++    assert "Cause: the index may be negative or greater than or equal to the array length." in result.stderr
++    assert "Suggested correction: check that 0 <= index < array.length" in result.stderr
++    assert message in result.stderr

@@ -1,0 +1,266 @@
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:0:
+ > push:I 3
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:3:
+ > push:I 0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:4:
+ > push:I 10
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:7:
+ > push:I 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:8:
+ > push:I 20
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:11:
+ > push:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:12:
+ > push:I 30
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:14:
+ > store:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:15:
+ > load:I 0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:16:
+ > push:I 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:17:
+ > binary:I add
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:18:
+ > store:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:19:
+ > load:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:20:
+ > load:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:21:
+ > array_load:I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:22:
+ > return:I
+Possible array-read bounds error at jpamb.cases.Arrays.varOutOfBounds:(I)I:21: index={-0+}@-inf:inf, array length=3:3
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Candidate boundary inputs: [-2, -1, 1, 2]
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:0:
+ > push:I 3
+Push: t=Int(), value=3
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:3:
+ > push:I 0
+Push: t=Int(), value=0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:4:
+ > push:I 10
+Push: t=Int(), value=10
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:7:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:8:
+ > push:I 20
+Push: t=Int(), value=20
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:11:
+ > push:I 2
+Push: t=Int(), value=2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:12:
+ > push:I 30
+Push: t=Int(), value=30
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:14:
+ > store:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:15:
+ > load:I 0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:16:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:17:
+ > binary:I add
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:18:
+ > store:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:19:
+ > load:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:20:
+ > load:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:21:
+ > array_load:I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:0:
+ > push:I 3
+Push: t=Int(), value=3
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:3:
+ > push:I 0
+Push: t=Int(), value=0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:4:
+ > push:I 10
+Push: t=Int(), value=10
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:7:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:8:
+ > push:I 20
+Push: t=Int(), value=20
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:11:
+ > push:I 2
+Push: t=Int(), value=2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:12:
+ > push:I 30
+Push: t=Int(), value=30
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:14:
+ > store:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:15:
+ > load:I 0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:16:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:17:
+ > binary:I add
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:18:
+ > store:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:19:
+ > load:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:20:
+ > load:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:21:
+ > array_load:I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:22:
+ > return:I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:0:
+ > push:I 3
+Push: t=Int(), value=3
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:3:
+ > push:I 0
+Push: t=Int(), value=0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:4:
+ > push:I 10
+Push: t=Int(), value=10
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:7:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:8:
+ > push:I 20
+Push: t=Int(), value=20
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:11:
+ > push:I 2
+Push: t=Int(), value=2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:12:
+ > push:I 30
+Push: t=Int(), value=30
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:14:
+ > store:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:15:
+ > load:I 0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:16:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:17:
+ > binary:I add
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:18:
+ > store:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:19:
+ > load:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:20:
+ > load:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:21:
+ > array_load:I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:22:
+ > return:I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:0:
+ > push:I 3
+Push: t=Int(), value=3
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:3:
+ > push:I 0
+Push: t=Int(), value=0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:4:
+ > push:I 10
+Push: t=Int(), value=10
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:7:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:8:
+ > push:I 20
+Push: t=Int(), value=20
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:11:
+ > push:I 2
+Push: t=Int(), value=2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:12:
+ > push:I 30
+Push: t=Int(), value=30
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:14:
+ > store:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:15:
+ > load:I 0
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:16:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:17:
+ > binary:I add
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:18:
+ > store:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:19:
+ > load:A 1
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:20:
+ > load:I 2
+Stepping jpamb.cases.Arrays.varOutOfBounds:(I)I:21:
+ > array_load:I
+Boundary test input=-2: arguments=(-2); outcome=out of bounds; steps=22; reached access=True; confirmed bounds error=True
+Boundary test input=-1: arguments=(-1); outcome=ok; steps=23; reached access=True; confirmed bounds error=False
+Boundary test input=1: arguments=(1); outcome=ok; steps=23; reached access=True; confirmed bounds error=False
+Boundary test input=2: arguments=(2); outcome=out of bounds; steps=22; reached access=True; confirmed bounds error=True

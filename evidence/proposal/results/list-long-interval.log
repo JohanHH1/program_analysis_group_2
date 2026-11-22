@@ -1,0 +1,24 @@
+┌ Getting info about interpreter
+│ [32m[+][0m Ran static-interpreter info
+└ Getting info about interpreter
+[32m[+][0m Trying to read state from cache
+[32m[+][0m Experiment 1/2 jpamb.cases.Arrays.arrayContentAboveMinus13!()V
+[32m[+][0m Experiment 2/2 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+Cmd:           static-interpreter
+Analysis:
+ Name:         static
+ Version:      1.0
+ Group:        super duper cool gruppen
+ Tags:         ('static', 'python', 'Interval')
+ System:       Linux-7.0.0-38-generic-x86_64-with-glibc2.39
+Experiments:   2
+Max Steps:     1000
+Timeout:       2.0
+Abstract:      True
+
+Experiment                      Steps  Valid
+                                            
+jpamb.cases.Arrays                          
+  arrayContentAboveMinus13:()     106  ok   
+  arrayContentAboveMinus13:ALL    106  ok   
+Total                             212  2/2  

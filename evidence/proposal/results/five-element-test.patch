@@ -1,0 +1,32 @@
+diff --git a/solutions/static/tests/test_arrays_integration.py b/solutions/static/tests/test_arrays_integration.py
+index e4e06f6..6a35bd0 100644
+--- a/solutions/static/tests/test_arrays_integration.py
++++ b/solutions/static/tests/test_arrays_integration.py
+@@ -65,16 +65,20 @@ def test_null_branch_preserves_the_other_branch_array_length():
+ 
+ 
+ @pytest.mark.parametrize("domain", [ListOnly, SignList, IntervalList, SignIntervalList])
+-def test_known_array_length_confirms_offset_boundaries(domain):
++@pytest.mark.parametrize("length, expected", [
++    (3, [(-2, "out of bounds", True), (-1, "ok", False),
++         (1, "ok", False), (2, "out of bounds", True)]),
++    (5, [(-2, "out of bounds", True), (-1, "ok", False),
++         (3, "ok", False), (4, "out of bounds", True)]),
++])
++def test_known_array_length_confirms_offset_boundaries(domain, length, expected):
+     suite, eff = jpamb.setup()
+     bc = jpamb.Bytecode(suite, eff, {})
+     method = jpamb.parse_methodid("jpamb.cases.Arrays.getElement:([II)I")
+-    ai = AbstractInterpreter.initial(bc, method, None, domain, array_lengths={0: 3})
++    ai = AbstractInterpreter.initial(bc, method, None, domain, array_lengths={0: length})
+     while ai.worklist:
+         ai.step()
+     [finding] = ai.findings.values()
+-    results = run_boundary_tests(bc, finding, array_length=3)
+-    assert [(r.input_value, r.outcome, r.confirmed_bounds_error) for r in results] == [
+-        (-2, "out of bounds", True), (-1, "ok", False),
+-        (1, "ok", False), (2, "out of bounds", True),
+-    ]
++    results = run_boundary_tests(bc, finding, array_length=length)
++    assert [(r.input_value, r.outcome, r.confirmed_bounds_error) for r in results] == expected
++    assert all(r.reached_access for r in results)

@@ -1,0 +1,7 @@
+sign exit=0 bounds=out of bounds;maybe
+interval exit=0 bounds=out of bounds;maybe
+list-only exit=0 bounds=out of bounds;maybe
+sign+interval exit=0 bounds=out of bounds;maybe
+sign+list exit=0 bounds=out of bounds;maybe
+interval+list exit=0 bounds=out of bounds;maybe
+sign+interval+list exit=0 bounds=out of bounds;maybe

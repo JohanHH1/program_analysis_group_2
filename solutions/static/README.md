@@ -151,4 +151,15 @@ JPAMB_DOMAIN=list static-analysis --array-length 3 'jpamb.cases.Arrays.getElemen
 The analysis predictions appear on stdout. Candidate inputs and their concrete
 execution results appear on stderr. The supported input shapes are one integer
 or an integer array followed by an integer. The analyzer recognizes an index
-that is the integer input or that input plus one.
+that is the integer input, that input plus one, or the input multiplied by an integer constant. Multiplication candidates that overflow a Java integer are excluded. A zero multiplier makes the index constant.
+
+For a possible array-read or array-write error, stderr includes the index and array length,
+a description of the possible cause, and a suggested bounds check. It also
+explains when the input shape, index expression, or unknown array length prevents
+boundary test generation. Concrete tests report their outcome, whether they
+reached the access, and whether they confirmed an out-of-bounds error. An
+unsupported instruction or a step limit appears as the concrete test outcome.
+
+The documented Python analysis and boundary-testing scope, including supported
+inputs, bytecode operations, and limitations, is in
+[Supported Java subset](../../evidence/proposal/SUPPORTED_JAVA_SUBSET.md).

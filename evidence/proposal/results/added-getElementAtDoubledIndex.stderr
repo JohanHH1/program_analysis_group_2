@@ -1,0 +1,50 @@
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:0:
+ > push:I 3
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:3:
+ > push:I 0
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:4:
+ > push:I 10
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:7:
+ > push:I 1
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:8:
+ > push:I 20
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:11:
+ > push:I 2
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:12:
+ > push:I 30
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:14:
+ > store:A 1
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:15:
+ > load:I 0
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:16:
+ > push:I 2
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:17:
+ > binary:I mul
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:18:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:19:
+ > load:A 1
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:20:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:21:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:22:
+ > return:I
+Possible array-read bounds error at jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:21: index={-0+}@-inf:inf, array length=3:3
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the input shape or index expression is not supported.
