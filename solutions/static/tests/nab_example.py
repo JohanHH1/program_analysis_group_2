@@ -1,6 +1,7 @@
 """Small abstract-branch example used by the static-analysis tests."""
 
 import abstractions as ab
+
 import jvm
 from jvm.state import StackInt
 

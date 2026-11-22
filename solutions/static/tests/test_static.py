@@ -18,7 +18,10 @@ def test_nab_example_uses_equal_branch_refinement_for_all_domains(domain):
         assert value == domain.abstract([StackInt(1)])
     else:
         assert outcomes == {"assertion error", "ok"}
-        assert value.compare(domain.abstract([StackInt(1)]), jvm.CmpOpr.Eq) == {True, False}
+        assert value.compare(domain.abstract([StackInt(1)]), jvm.CmpOpr.Eq) == {
+            True,
+            False,
+        }
 
 
 @pytest.mark.parametrize("domain", DOMAINS)
@@ -91,9 +94,14 @@ def test_trace_hides_provenance_metadata():
     assert "{+}@3:3" in trace
 
 
-@pytest.mark.parametrize("name, domain", [
-    ("sign", ab.SignSet), ("interval", ab.Interval), ("combined", ab.SignInterval),
-])
+@pytest.mark.parametrize(
+    "name, domain",
+    [
+        ("sign", ab.SignSet),
+        ("interval", ab.Interval),
+        ("combined", ab.SignInterval),
+    ],
+)
 def test_domain_selection(monkeypatch, name, domain):
     monkeypatch.setenv("JPAMB_DOMAIN", name)
     assert selected_domain() is domain

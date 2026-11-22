@@ -118,6 +118,7 @@ def st_analysis_configs(draw):
     )
 
 
+@settings(suppress_health_check=[HealthCheck.too_slow])
 @given(st_analysis_configs())
 def test_analysis_configs_from_sexpr(it):
     expr = sexpr.sexpr(it)

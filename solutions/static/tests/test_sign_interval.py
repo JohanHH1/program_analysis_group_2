@@ -22,7 +22,9 @@ from jvm.state import StackInt
         ("-0+", (3, 2), "", (1, 0)),
     ],
 )
-def test_reduction_transfers_information(signs, bounds, expected_signs, expected_bounds):
+def test_reduction_transfers_information(
+    signs, bounds, expected_signs, expected_bounds
+):
     value = ab.SignInterval(ab.SignSet.from_sign(signs), ab.Interval(*bounds))
     assert value.sign == ab.SignSet.from_sign(expected_signs)
     assert value.interval == ab.Interval(*expected_bounds)
@@ -32,12 +34,14 @@ def test_reduction_transfers_information(signs, bounds, expected_signs, expected
 @st.composite
 def products(draw):
     sign = ab.SignSet(frozenset(draw(st.sets(st.integers(-1, 1)))))
-    bounds = draw(st.one_of(
-        st.just((None, None)),
-        st.integers(-20, 20).map(lambda n: (None, n)),
-        st.integers(-20, 20).map(lambda n: (n, None)),
-        st.tuples(st.integers(-20, 20), st.integers(-20, 20)),
-    ))
+    bounds = draw(
+        st.one_of(
+            st.just((None, None)),
+            st.integers(-20, 20).map(lambda n: (None, n)),
+            st.integers(-20, 20).map(lambda n: (n, None)),
+            st.tuples(st.integers(-20, 20), st.integers(-20, 20)),
+        )
+    )
     return ab.SignInterval(sign, ab.Interval(*bounds))
 
 
@@ -110,7 +114,9 @@ def test_sign_interval_widening_preserves_sign_information():
     old = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 2))
     new = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 3))
 
-    assert old.widen(new) == ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(1, None))
+    assert old.widen(new) == ab.SignInterval(
+        ab.SignSet.from_sign("+"), ab.Interval(1, None)
+    )
 
 
 def trunc_div(x, y):
@@ -156,7 +162,9 @@ def test_arithmetic_contains_all_concrete_results(xs, ys, opr):
 
 @pytest.mark.parametrize("domain", [ab.SignSet, ab.Interval, ab.SignInterval])
 @given(products(), products(), st.sampled_from(list(COMPARISONS)), st.booleans())
-def test_comparison_and_assumption_keep_feasible_values(domain, left, right, opr, truth):
+def test_comparison_and_assumption_keep_feasible_values(
+    domain, left, right, opr, truth
+):
     if domain is ab.SignSet:
         left, right = left.sign, right.sign
     elif domain is ab.Interval:
