@@ -53,6 +53,19 @@ def test_join_discards_disagreeing_origins():
     assert (left | right).origins == (None,)
 
 
+def test_state_widening_applies_to_locals_and_stack():
+    old_value = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 2))
+    new_value = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 3))
+    old = State((old_value,), ()).push(old_value)
+    new = State((new_value,), ()).push(new_value)
+
+    widened = old.widen(new)
+
+    expected = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(1, None))
+    assert widened.locals == (expected,)
+    assert widened.stack == (expected,)
+
+
 def test_unrelated_equal_locals_are_not_refined():
     value = ab.SignInterval.top()
     zero = ab.SignInterval.abstract([StackInt(0)])

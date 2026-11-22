@@ -92,6 +92,27 @@ def test_branch_reduction_is_stronger_than_either_domain():
     assert refined == ab.SignInterval.abstract([StackInt(1)])
 
 
+def test_interval_widening_drops_growing_upper_bound():
+    old = ab.Interval(0, 2)
+    new = ab.Interval(0, 3)
+
+    assert old.widen(new) == ab.Interval(0, None)
+
+
+def test_interval_widening_drops_growing_lower_bound():
+    old = ab.Interval(0, 2)
+    new = ab.Interval(-1, 2)
+
+    assert old.widen(new) == ab.Interval(None, 2)
+
+
+def test_sign_interval_widening_preserves_sign_information():
+    old = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 2))
+    new = ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 3))
+
+    assert old.widen(new) == ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(1, None))
+
+
 def trunc_div(x, y):
     result = abs(x) // abs(y)
     return -result if (x < 0) != (y < 0) else result

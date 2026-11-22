@@ -74,6 +74,20 @@ class State(sexpr.AsSExpr):
             tuple(join_length(a, b) for a, b in zip(self.stack_lengths, other.stack_lengths)),
         )
 
+    def widen(self, other):
+        assert isinstance(other, State), f"Expected State but got {other!r}"
+        assert len(self.stack) == len(other.stack), "Stacks should be equal lenght"
+        assert len(self.locals) == len(other.locals), "Locals should be equal lenght"
+
+        return replace(
+            self,
+            locals=tuple(v1.widen(v2) for v1, v2 in zip(self.locals, other.locals)),
+            stack=tuple(v1.widen(v2) for v1, v2 in zip(self.stack, other.stack)),
+            origins=tuple(a if a == b else None for a, b in zip(self.origins, other.origins)),
+            local_lengths=tuple(join_length(a, b) for a, b in zip(self.local_lengths, other.local_lengths)),
+            stack_lengths=tuple(join_length(a, b) for a, b in zip(self.stack_lengths, other.stack_lengths)),
+        )
+
     def push(self, value: chooseDomain, origin: int | None = None, length=None):
         assert isinstance(value, chooseDomain), f"Expected abstract value but got {value}"
         return replace(self, stack=self.stack + (value,),
@@ -575,7 +589,12 @@ class AbstractInterpreter:
                 if before is None:
                     after = st
                 else:
-                    after = before | st
+                    joined = before | st
+                    is_back_edge = (
+                        pc_.method == pc.method
+                        and pc_.offset <= pc.offset
+                    )
+                    after = before.widen(joined) if is_back_edge else joined
                 if before is None or after != before:
                     self.states[pc_] = after
                     self.worklist.append(pc_)
