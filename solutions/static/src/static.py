@@ -144,14 +144,53 @@ class ArrayLoadFinding:
     pc: PC
     index: chooseDomain
     array_length: chooseDomain | None
+    # 0 means index=input; 1 means index=input+1; None means not recognised.
+    input_offset: int | None = None
+
+
+def index_input_offset(bc: jpamb.Bytecode, pc: PC, state: State) -> int | None:
+    """Recognise direct input or like index = input + 1."""
+    params = pc.method.extension.params
+    if len(params) != 1 or not isinstance(params[0], jvm.Int):
+        return None
+    origin = state.origins[-1]
+    if origin is None:
+        return None
+
+    method = bc.getmethod(pc.method)
+    # Reject even writes after the access: a simple conservative first check.
+    if any(isinstance(op, (jvm.Store, jvm.Incr)) and op.index == 0
+           for op in method.opcodes):
+        return None
+    # In an instance method, slot zero is `this`, not the integer parameter.
+    metadata = bc.suite.findmethod(pc.method, eff=bc.eff)
+    if "static" not in metadata["access"]:
+        return None
+    if origin == 0:
+        return 0
+
+    # Only one assignment to the index local, with no branches before the read.
+    writes = [i for i, op in enumerate(method.opcodes)
+              if isinstance(op, (jvm.Store, jvm.Incr)) and op.index == origin]
+    if len(writes) != 1 or not 3 <= writes[0] < pc.offset:
+        return None
+    if any(isinstance(op, (jvm.If, jvm.Ifz, jvm.Goto))
+           for op in method.opcodes[:pc.offset]):
+        return None
+    assignment = writes[0]
+    if not isinstance(method.opcodes[assignment], jvm.Store):
+        return None
+    match method.opcodes[assignment - 3:assignment]:
+        case [jvm.Load(type=jvm.Int(), index=0),
+              jvm.Push(type=jvm.Int(), value=1),
+              jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Add)]:
+            return 1
+    return None
 
 
 def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
-    """this is just a simple boundary input prototype for now for one test.
-    we use this to find boundary inputs (based on indexes) that might be interesting to
-    further look into.
-    """
-    if str(finding.pc.method) != "jpamb.cases.Arrays.unsafeExample:(I)I":
+    """Translate index boundaries into inputs using the recognised addition."""
+    if finding.input_offset is None:
         return []
 
     length = finding.array_length
@@ -166,7 +205,54 @@ def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
 
     size = length.min
     # Just below/at the lower boundary, then just below/at the upper boundary.
-    return sorted({-1, 0, size - 1, size})
+    return sorted({index - finding.input_offset for index in (-1, 0, size - 1, size)
+                   if -(1 << 31) <= index - finding.input_offset <= (1 << 31) - 1})
+
+
+@dataclass(frozen=True)
+class BoundaryTestResult:
+    input_value: int
+    outcome: str
+    steps: int
+    reached_access: bool
+    confirmed_bounds_error: bool
+
+
+def run_boundary_tests(
+    bc: jpamb.Bytecode, finding: ArrayLoadFinding, max_steps: int = 100
+) -> list[BoundaryTestResult]:
+    """This actually "runs" the findings we had and test it and then reports back what the result was."""
+    candidates = boundary_inputs(finding)
+    if not candidates:
+        return []
+
+    # Both solution packages must be installed in the same Python environment.
+    import dynamic
+
+    results = []
+    for value in candidates:
+        outcome = "step limit"
+        steps = 0
+        reached_access = False
+        confirmed = False
+        try:
+            inputs = jpamb.parse_input(f"({value})")
+            state = dynamic.initial(bc, finding.pc.method, inputs)
+            for _ in range(max_steps):
+                pc, state = dynamic.step(bc, state)
+                steps += 1
+                reached_access |= pc == finding.pc
+                if isinstance(state, str):
+                    outcome = state
+                    confirmed = outcome == "out of bounds" and pc == finding.pc
+                    break
+        except NotImplementedError as error:
+            # Unsupported interpreter instructions
+            outcome = f"unsupported: {error}"
+        results.append(BoundaryTestResult(
+            value, outcome, steps, reached_access, confirmed
+        ))
+    return results
 
 
 def manystep(
@@ -292,7 +378,8 @@ def manystep(
                     '''This findings is where we save our possible problems..'''
                     if findings is not None:
                         findings[pc] = ArrayLoadFinding(
-                            pc, index, state.stack_lengths[-2]
+                            pc, index, state.stack_lengths[-2],
+                            input_offset=index_input_offset(bc, pc, state),
                         )
                     yield "out of bounds"
                 if (True in index.compare(zero, jvm.CmpOpr.Ge)
@@ -424,6 +511,7 @@ class AbstractInterpreter:
     states: dict[PC, State]
     domain: type[chooseDomain] = SignInterval
     findings: dict[PC, ArrayLoadFinding] = field(default_factory=dict)
+    boundary_results: dict[PC, list[BoundaryTestResult]] = field(default_factory=dict)
     #abstraction: abstraction
     @staticmethod
     def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=SignInterval):
@@ -527,9 +615,19 @@ def analyse():
         candidates = boundary_inputs(finding)
         if candidates:
             print(
-                f"Candidate boundary inputs (not executed): {candidates}",
+                f"Candidate boundary inputs: {candidates}",
                 file=sys.stderr,
             )
+            results = run_boundary_tests(bc, finding)
+            ai.boundary_results[finding.pc] = results
+            for result in results:
+                print(
+                    f"Boundary test input={result.input_value}: "
+                    f"outcome={result.outcome}; steps={result.steps}; "
+                    f"reached access={result.reached_access}; "
+                    f"confirmed bounds error={result.confirmed_bounds_error}",
+                    file=sys.stderr,
+                )
 
     if not final and not ai.worklist:
         final.add("*")
