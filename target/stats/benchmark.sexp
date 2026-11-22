@@ -239,6 +239,262 @@
     )
     :results ("assertion error" ok)
   )
+  :"jpamb.cases.Arrays.getElement!([I:10, 20, 30, 40, 50], -1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElement:([II)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElement!([I:10, 20, 30, 40, 50], -2)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElement:([II)I" (coverage
+        :reachable (0 1 2 3 4 5 6)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElement!([I:10, 20, 30, 40, 50], 0)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElement:([II)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElement!([I:10, 20, 30, 40, 50], 3)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElement:([II)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElement!([I:10, 20, 30, 40, 50], 4)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElement:([II)I" (coverage
+        :reachable (0 1 2 3 4 5 6)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElement:([II)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElement:([II)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7)
+      )
+    )
+    :results (ok "out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElementAtDoubledIndex!(-1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElementAtDoubledIndex!(0)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElementAtDoubledIndex!(1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElementAtDoubledIndex!(2)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
+      )
+    )
+    :results (ok "out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElementAtInputIndex!(-1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtInputIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElementAtInputIndex!(0)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtInputIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElementAtInputIndex!(4)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtInputIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.getElementAtInputIndex!(5)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtInputIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.getElementAtInputIndex:(I)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.getElementAtInputIndex:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26)
+      )
+    )
+    :results (ok "out of bounds")
+  )
+  :"jpamb.cases.Arrays.safeExample!(-1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.safeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 13 14)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.safeExample!(0)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.safeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.safeExample!(4)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.safeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.safeExample!(5)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.safeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 13 14)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.safeExample:(I)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.safeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.unsafeExample!(-1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.unsafeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 13 14)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.unsafeExample!(0)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.unsafeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.unsafeExample!(4)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.unsafeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.unsafeExample!(5)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.unsafeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.unsafeExample!(6)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.unsafeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 13 14)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.unsafeExample:(I)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.unsafeExample:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14)
+      )
+    )
+    :results (ok "out of bounds")
+  )
+  :"jpamb.cases.Arrays.varOutOfBounds!(-1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.varOutOfBounds:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.varOutOfBounds!(-2)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.varOutOfBounds:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.varOutOfBounds!(1)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.varOutOfBounds:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
+      )
+    )
+    :results (ok)
+  )
+  :"jpamb.cases.Arrays.varOutOfBounds!(2)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.varOutOfBounds:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21)
+      )
+    )
+    :results ("out of bounds")
+  )
+  :"jpamb.cases.Arrays.varOutOfBounds:(I)I" (control
+    :coverage (
+      :"jpamb.cases.Arrays.varOutOfBounds:(I)I" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22)
+      )
+    )
+    :results (ok "out of bounds")
+  )
   :"jpamb.cases.Calls.allPrimesArePositive!(-1)V" (control
     :coverage (
       :"jpamb.cases.Calls.allPrimesArePositive:(I)V" (coverage
@@ -465,6 +721,14 @@
     )
     :results (ok)
   )
+  :"jpamb.cases.Dependent.divisionLoop!(1)V" (control
+    :coverage (
+      :"jpamb.cases.Dependent.divisionLoop:(I)V" (coverage
+        :reachable (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 20)
+      )
+    )
+    :results (ok)
+  )
   :"jpamb.cases.Dependent.divisionLoop!(1024)V" (control
     :coverage (
       :"jpamb.cases.Dependent.divisionLoop:(I)V" (coverage
@@ -505,10 +769,18 @@
     )
     :results (ok)
   )
+  :"jpamb.cases.Dependent.safeDivByN!(1)I" (control
+    :coverage (
+      :"jpamb.cases.Dependent.safeDivByN:(I)I" (coverage
+        :reachable (0 1 2 3 4 5)
+      )
+    )
+    :results (ok)
+  )
   :"jpamb.cases.Dependent.safeDivByN:(I)I" (control
     :coverage (
       :"jpamb.cases.Dependent.safeDivByN:(I)I" (coverage
-        :reachable (0 1 6 7)
+        :reachable (0 1 2 3 4 5 6 7)
       )
     )
     :results (ok)

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import jpamb
 from abstractions import Interval, IntervalList, ListOnly, SignList, SignInterval, SignIntervalList
-from static import AbstractInterpreter, boundary_inputs
+from static import AbstractInterpreter, boundary_inputs, run_boundary_tests
 
 ROOT = Path(__file__).resolve().parents[3]
 CASES = ROOT / 'target/stats/cases.txt'
@@ -54,10 +54,27 @@ def test_unsafe_example_keeps_boundary_evidence(domain):
     assert outcomes == {'ok', 'out of bounds'}
     [finding] = findings.values()
     assert finding.index.interval == Interval(0, 5)
-    assert finding.array_length.interval == Interval(5, 5)
+    assert (finding.array_length if isinstance(finding.array_length, Interval)
+            else finding.array_length.interval) == Interval(5, 5)
     assert boundary_inputs(finding) == [-1, 0, 4, 5]
 
 
 def test_null_branch_preserves_the_other_branch_array_length():
     outcomes, _ = run_array_case('jpamb.cases.Arrays.arraySometimesNull:(I)V', None, SignIntervalList)
     assert outcomes == {'null pointer', 'out of bounds'}
+
+
+@pytest.mark.parametrize("domain", [ListOnly, SignList, IntervalList, SignIntervalList])
+def test_known_array_length_confirms_offset_boundaries(domain):
+    suite, eff = jpamb.setup()
+    bc = jpamb.Bytecode(suite, eff, {})
+    method = jpamb.parse_methodid("jpamb.cases.Arrays.getElement:([II)I")
+    ai = AbstractInterpreter.initial(bc, method, None, domain, array_lengths={0: 3})
+    while ai.worklist:
+        ai.step()
+    [finding] = ai.findings.values()
+    results = run_boundary_tests(bc, finding, array_length=3)
+    assert [(r.input_value, r.outcome, r.confirmed_bounds_error) for r in results] == [
+        (-2, "out of bounds", True), (-1, "ok", False),
+        (1, "ok", False), (2, "out of bounds", True),
+    ]

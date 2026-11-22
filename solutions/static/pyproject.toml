@@ -11,6 +11,7 @@ requires-python = ">=3.13"
 dependencies = [
   "hypothesis>=6.168.2",
   "jpamb",
+  "dynamic",
 ]
 
 
@@ -19,6 +20,7 @@ static-interpreter = "static:interpret"
 static-analysis = "static:analyse"
 
 [tool.uv.sources]
+dynamic = { path = "../dynamic", editable = true }
 jpamb = { path = "../../", editable = true }
 
 [dependency-groups]

@@ -136,3 +136,19 @@ steps. Finite arithmetic endpoints must have magnitude below 2^52. Exceeding
 a limit exits with an error. In interval modes without list tracking, the C
 implementation widens after 16 back-edge joins to terminate ascending loops.
 This can lose precision on longer bounded loops.
+
+## Testing array boundaries
+
+Install the static solution and its dynamic interpreter dependency with
+`uv sync --directory solutions/static`. To analyze an unknown integer input
+against a non-null array of a chosen length and execute the boundary candidates:
+
+```sh
+source solutions/static/.venv/bin/activate
+JPAMB_DOMAIN=list static-analysis --array-length 3 'jpamb.cases.Arrays.getElement:([II)I'
+```
+
+The analysis predictions appear on stdout. Candidate inputs and their concrete
+execution results appear on stderr. The supported input shapes are one integer
+or an integer array followed by an integer. The analyzer recognizes an index
+that is the integer input or that input plus one.

@@ -1,3 +1,4 @@
+import argparse
 import os
 import sys
 from collections import deque
@@ -235,14 +236,65 @@ class ArrayLoadFinding:
     pc: PC
     index: chooseDomain
     array_length: chooseDomain | None
+    # 0 means index=input; 1 means index=input+1; None means not recognised.
+    input_offset: int | None = None
+
+
+def integer_input_slot(methodid: jvm.AbsMethodID) -> int | None:
+    """Find the int input in the two method shapes we currently support."""
+    params = methodid.extension.params
+    if len(params) == 1 and isinstance(params[0], jvm.Int):
+        return 0
+    if (len(params) == 2 and isinstance(params[0], jvm.Array)
+            and isinstance(params[0].contains, jvm.Int)
+            and isinstance(params[1], jvm.Int)):
+        return 1
+    return None
+
+
+def index_input_offset(bc: jpamb.Bytecode, pc: PC, state: State) -> int | None:
+    """Recognise direct input or like index = input + 1."""
+    input_slot = integer_input_slot(pc.method)
+    if input_slot is None:
+        return None
+    origin = state.origins[-1]
+    if origin is None:
+        return None
+
+    method = bc.getmethod(pc.method)
+    # Reject even writes after the access: a simple conservative first check.
+    if any(isinstance(op, (jvm.Store, jvm.Incr)) and op.index == input_slot
+           for op in method.opcodes):
+        return None
+    # Our parameter positions assume a static method, with no `this` argument.
+    metadata = bc.suite.findmethod(pc.method, eff=bc.eff)
+    if "static" not in metadata["access"]:
+        return None
+    if origin == input_slot:
+        return 0
+
+    # Only one assignment to the index local, with no branches before the read.
+    writes = [i for i, op in enumerate(method.opcodes)
+              if isinstance(op, (jvm.Store, jvm.Incr)) and op.index == origin]
+    if len(writes) != 1 or not 3 <= writes[0] < pc.offset:
+        return None
+    if any(isinstance(op, (jvm.If, jvm.Ifz, jvm.Goto))
+           for op in method.opcodes[:pc.offset]):
+        return None
+    assignment = writes[0]
+    if not isinstance(method.opcodes[assignment], jvm.Store):
+        return None
+    match method.opcodes[assignment - 3:assignment]:
+        case [jvm.Load(type=jvm.Int(), index=loaded_slot),
+              jvm.Push(type=jvm.Int(), value=1),
+              jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Add)] if loaded_slot == input_slot:
+            return 1
+    return None
 
 
 def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
-    """this is just a simple boundary input prototype for now for one test.
-    we use this to find boundary inputs (based on indexes) that might be interesting to
-    further look into.
-    """
-    if str(finding.pc.method) != "jpamb.cases.Arrays.unsafeExample:(I)I":
+    """Translate index boundaries into inputs using the recognised addition."""
+    if finding.input_offset is None:
         return []
 
     length = finding.array_length
@@ -257,7 +309,63 @@ def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
 
     size = length.min
     # Just below/at the lower boundary, then just below/at the upper boundary.
-    return sorted({-1, 0, size - 1, size})
+    return sorted({index - finding.input_offset for index in (-1, 0, size - 1, size)
+                   if -(1 << 31) <= index - finding.input_offset <= (1 << 31) - 1})
+
+
+@dataclass(frozen=True)
+class BoundaryTestResult:
+    input_value: int
+    outcome: str
+    steps: int
+    reached_access: bool
+    confirmed_bounds_error: bool
+    arguments: jpamb.Input | None = None
+
+
+def run_boundary_tests(
+    bc: jpamb.Bytecode, finding: ArrayLoadFinding, max_steps: int = 100,
+    array_length: int | None = None,
+) -> list[BoundaryTestResult]:
+    """This actually "runs" the findings we had and test it and then reports back what the result was."""
+    candidates = boundary_inputs(finding)
+    if not candidates:
+        return []
+    input_slot = integer_input_slot(finding.pc.method)
+    if input_slot is None or (input_slot == 1 and array_length is None):
+        return []
+
+    # Both solution packages must be installed in the same Python environment.
+    import dynamic
+
+    results = []
+    for value in candidates:
+        arguments = [jpamb.case.Int(value)]
+        if input_slot == 1:
+            # Array contents do not affect these bounds tests; zeros are enough.
+            arguments.insert(0, jpamb.case.Array(jvm.Int(), (0,) * array_length))
+        inputs = jpamb.Input(tuple(arguments))
+        outcome = "step limit"
+        steps = 0
+        reached_access = False
+        confirmed = False
+        try:
+            state = dynamic.initial(bc, finding.pc.method, inputs)
+            for _ in range(max_steps):
+                pc, state = dynamic.step(bc, state)
+                steps += 1
+                reached_access |= pc == finding.pc
+                if isinstance(state, str):
+                    outcome = state
+                    confirmed = outcome == "out of bounds" and pc == finding.pc
+                    break
+        except NotImplementedError as error:
+            # Unsupported interpreter instructions
+            outcome = f"unsupported: {error}"
+        results.append(BoundaryTestResult(
+            value, outcome, steps, reached_access, confirmed, inputs
+        ))
+    return results
 
 
 def manystep(
@@ -388,8 +496,12 @@ def manystep(
                 if may_fail:
                     '''This findings is where we save our possible problems..'''
                     if findings is not None:
+                        length = state.array_length(-2)
+                        if isinstance(reference, ListDomain) and reference.references:
+                            length = state.array_summary(reference.references).length
                         findings[pc] = ArrayLoadFinding(
-                            pc, index, state.array_length(-2)
+                            pc, index, length,
+                            input_offset=index_input_offset(bc, pc, state),
                         )
                     yield "out of bounds"
                 if may_succeed:
@@ -492,16 +604,35 @@ def initialstate(
     bc: jpamb.Bytecode,
     methodid: jvm.AbsMethodID,
     inputs: jpamb.Input | None,
-    domain: type[chooseDomain] = SignInterval
+    domain: type[chooseDomain] = SignInterval,
+    array_lengths: dict[int, int] | None = None,
 ) -> dict[PC, State]:
+    """Use {0: 5} to give the first array length five; other inputs stay unknown."""
     method = bc.getmethod(methodid)
     locals = [domain.bot()] * method.max_locals
     arrays = {}
     lengths = [None] * method.max_locals
 
+    if array_lengths and inputs is not None:
+        raise ValueError("Choose known array lengths or concrete inputs, not both.")
+
     if inputs is None:
         for i, p in enumerate(methodid.extension.params):
             locals[i] = domain.top()
+        # Set the array lengths we were given. Leave the integer input unknown.
+        for index, size in (array_lengths or {}).items():
+            params = methodid.extension.params
+            if (type(index) is not int or not 0 <= index < len(params)
+                    or not isinstance(params[index], jvm.Array)):
+                raise ValueError("Choose an array parameter, such as 0 for the first array.")
+            if type(size) is not int or size < 0:
+                raise ValueError("An array length must be a whole number, zero or greater.")
+            site = -(index + 1)
+            locals[index] = non_null_reference(domain, site)
+            if issubclass(domain, ListDomain):
+                arrays[site] = ListValue(Interval(size, size), Interval.top())
+            else:
+                lengths[index] = domain.abstract([StackInt(size)])
     else:
         for i, x in enumerate(inputs.values):
             match x:
@@ -534,10 +665,12 @@ class AbstractInterpreter:
     states: dict[PC, State]
     domain: type[chooseDomain] = SignInterval
     findings: dict[PC, ArrayLoadFinding] = field(default_factory=dict)
+    boundary_results: dict[PC, list[BoundaryTestResult]] = field(default_factory=dict)
     #abstraction: abstraction
     @staticmethod
-    def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=SignInterval):
-        states = initialstate(bc, methodid, inputs, domain)
+    def initial(bc: jpamb.Bytecode, methodid: jvm.AbsMethodID, inputs, domain=SignInterval,
+                array_lengths=None):
+        states = initialstate(bc, methodid, inputs, domain, array_lengths=array_lengths)
         worklist = deque(states.keys())
 
         return AbstractInterpreter(bc, worklist, states, domain)
@@ -609,6 +742,15 @@ def interpret():
 def analyse():
     """The static analysis"""
 
+    parser = argparse.ArgumentParser(description="Analyse a method and test supported array bounds findings.")
+    parser.add_argument("method", help="JPAMB method ID, or info")
+    parser.add_argument("--array-length", type=int,
+                        help="Use a non-null int array of this length for an (int[], int) method.")
+    arguments = parser.parse_args()
+    if arguments.array_length is not None and arguments.array_length < 0:
+        parser.error("Array length must be zero or greater.")
+    # The existing JPAMB helper expects just the method ID (or info).
+    sys.argv[1:] = [arguments.method]
     domain = selected_domain()
 
     methodid = jpamb.getmethodid(
@@ -622,7 +764,14 @@ def analyse():
     suite, eff = jpamb.setup()
     bc = jpamb.Bytecode(suite, eff, {})
 
-    ai = AbstractInterpreter.initial(bc, methodid, None, domain) #signset/interval
+    array_lengths = None
+    if arguments.array_length is not None:
+        if (integer_input_slot(methodid) != 1
+                or "static" not in suite.findmethod(methodid, eff=eff)["access"]):
+            parser.error("--array-length requires a static method taking (int[], int).")
+        array_lengths = {0: arguments.array_length}
+        print(f"Analysis scenario: non-null int[{arguments.array_length}]; integer input unknown", file=sys.stderr)
+    ai = AbstractInterpreter.initial(bc, methodid, None, domain, array_lengths=array_lengths)
 
     final = set()
 
@@ -642,9 +791,21 @@ def analyse():
         candidates = boundary_inputs(finding)
         if candidates:
             print(
-                f"Candidate boundary inputs (not executed): {candidates}",
+                f"Candidate boundary inputs: {candidates}",
                 file=sys.stderr,
             )
+            scenario_length = arguments.array_length if finding.pc.method == methodid else None
+            results = run_boundary_tests(bc, finding, array_length=scenario_length)
+            ai.boundary_results[finding.pc] = results
+            for result in results:
+                print(
+                    f"Boundary test input={result.input_value}: "
+                    f"arguments={result.arguments.encode()}; "
+                    f"outcome={result.outcome}; steps={result.steps}; "
+                    f"reached access={result.reached_access}; "
+                    f"confirmed bounds error={result.confirmed_bounds_error}",
+                    file=sys.stderr,
+                )
 
     if not final and not ai.worklist:
         final.add("*")
