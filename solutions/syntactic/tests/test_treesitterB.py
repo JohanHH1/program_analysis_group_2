@@ -9,7 +9,9 @@ from syntactic_treesitterB import (
     extract_array_lengths,
     extract_parameter_intervals,
     extract_variable_intervals,
+    extract_array_access_records,
     index_to_interval,
+    out_of_bounds_result,
 )
 
 JAVA_LANGUAGE = tree_sitter.Language(tree_sitter_java.language())
@@ -35,6 +37,135 @@ def test_extract_array_lengths():
     """
 
     assert extract_array_lengths(source) == {"values": 3}
+
+
+def test_extracts_length_from_new_array_with_constant_size():
+    source = """
+    class Example {
+        void method() {
+            int[] values = new int[5];
+        }
+    }
+    """
+
+    assert extract_array_lengths(source) == {"values": 5}
+
+
+def test_does_not_guess_length_from_variable_size():
+    source = """
+    class Example {
+        void method(int input) {
+            int[] values = new int[input];
+        }
+    }
+    """
+
+    assert extract_array_lengths(source) == {}
+
+
+def test_same_array_name_can_have_different_lengths_in_different_methods():
+    source = """
+    class Example {
+        void first() {
+            int[] values = {1, 2};
+        }
+
+        void second() {
+            int[] values = {1, 2, 3, 4};
+        }
+    }
+    """
+
+    parser = tree_sitter.Parser(JAVA_LANGUAGE)
+    tree = parser.parse(source.encode())
+    query = tree_sitter.Query(
+        JAVA_LANGUAGE,
+        "(method_declaration body: (block) @body)",
+    )
+    bodies = tree_sitter.QueryCursor(query).captures(tree.root_node)["body"]
+
+    assert extract_array_lengths(bodies[0].text) == {"values": 2}
+    assert extract_array_lengths(bodies[1].text) == {"values": 4}
+
+
+def test_follows_simple_index_declaration():
+    source = """
+    class Example {
+        int method() {
+            int[] values = {10, 20, 30};
+            int input = 0;
+            int index = input + 1;
+            return values[index];
+        }
+    }
+    """
+
+    body = method_body(source)
+    array_lengths = extract_array_lengths(body.text)
+    variable_intervals = extract_variable_intervals(body.text)
+    access = extract_array_accesses(body)[0]
+
+    assert variable_intervals["index"] == Interval(1, 1)
+    assert classify_array_access(access, array_lengths, variable_intervals) == "safe"
+
+
+def test_reassignment_replaces_old_index_interval():
+    source = """
+    class Example {
+        int method() {
+            int[] values = {10, 20, 30};
+            int input = 0;
+            int index = input + 1;
+            index = 10;
+            return values[index];
+        }
+    }
+    """
+
+    body = method_body(source)
+    array_lengths = extract_array_lengths(body.text)
+    variable_intervals = extract_variable_intervals(body.text)
+    access = extract_array_accesses(body)[0]
+
+    assert variable_intervals["index"] == Interval(10, 10)
+    assert classify_array_access(access, array_lengths, variable_intervals) == "unsafe"
+
+
+def test_array_access_record_contains_integration_information():
+    source = """
+    class Example {
+        int method() {
+            int[] values = {10, 20, 30};
+            int input = 0;
+            int index = input + 1;
+            return values[index];
+        }
+    }
+    """
+
+    body = method_body(source)
+    array_lengths = extract_array_lengths(body.text)
+    variable_intervals = extract_variable_intervals(body.text)
+    records = extract_array_access_records(
+        "method",
+        body,
+        array_lengths,
+        variable_intervals,
+    )
+
+    assert records == [
+        {
+            "method": "method",
+            "array": "values",
+            "index": "index",
+            "index_expression": "input + 1",
+            "relationship": "index = input + 1",
+            "array_length": 3,
+            "classification": "safe",
+            "start": records[0]["start"],
+            "end": records[0]["end"],
+        }
+    ]
 
 
 def test_empty_array_no_allowed_indexes():
@@ -327,3 +458,23 @@ def test_unknown_parameter_can_still_be_analyzed_as_maybe():
     )
 
     assert result == "maybe"
+
+
+def test_out_of_bounds_result_for_unsafe_access():
+    assert out_of_bounds_result(["unsafe"]) == "out of bounds;found"
+
+
+def test_out_of_bounds_result_for_maybe_access():
+    assert out_of_bounds_result(["maybe"]) == "out of bounds;maybe"
+
+
+def test_out_of_bounds_result_for_unknown_access():
+    assert out_of_bounds_result(["unknown"]) == "out of bounds;maybe"
+
+
+def test_out_of_bounds_result_for_safe_access():
+    assert out_of_bounds_result(["safe"]) == "out of bounds;not-found"
+
+
+def test_out_of_bounds_result_without_accesses():
+    assert out_of_bounds_result([]) == "out of bounds;not-found"

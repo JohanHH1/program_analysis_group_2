@@ -35,24 +35,58 @@ def extract_array_lengths(source):
             continue
         if array_value_node is None:
             continue
-        if array_value_node.type != "array_initializer":
-            continue
-
         array_name = array_name_node.text.decode()
-        array_length = len(array_value_node.named_children)
+
+        if array_value_node.type == "array_initializer":
+            array_length = len(array_value_node.named_children)
+        elif array_value_node.type == "array_creation_expression":
+            dimensions = [
+                child
+                for child in array_value_node.named_children
+                if child.type == "dimensions_expr"
+            ]
+
+            if len(dimensions) != 1 or len(dimensions[0].named_children) != 1:
+                continue
+
+            try:
+                array_length = int(dimensions[0].named_children[0].text.decode())
+            except ValueError:
+                continue
+        else:
+            continue
 
         array_lengths[array_name] = array_length
 
     return array_lengths
 
 
-def extract_variable_intervals(source):
+def extract_variable_intervals(source, known_intervals=None):
     parser = tree_sitter.Parser(JAVA_LANGUAGE)
     source_bytes = source.encode() if isinstance(source, str) else source
     tree = parser.parse(source_bytes)
-    variable_intervals = {}
+    variable_intervals = dict(known_intervals or {})
 
     for node in _walk(tree.root_node):
+        if node.type == "assignment_expression":
+            variable_node = node.child_by_field_name("left")
+            value_node = node.child_by_field_name("right")
+
+            if variable_node is None or value_node is None:
+                continue
+
+            variable_name = variable_node.text.decode()
+            interval = index_to_interval(
+                value_node.text.decode(),
+                variable_intervals,
+            )
+
+            if interval is None:
+                variable_intervals.pop(variable_name, None)
+            else:
+                variable_intervals[variable_name] = interval
+            continue
+
         if node.type != "variable_declarator":
             continue
 
@@ -71,15 +105,38 @@ def extract_variable_intervals(source):
         ):
             continue
 
-        try:
-            constant = int(value_node.text.decode())
-        except ValueError:
+        interval = index_to_interval(value_node.text.decode(), variable_intervals)
+        if interval is None:
             continue
 
         variable_name = variable_name_node.text.decode()
-        variable_intervals[variable_name] = Interval(constant, constant)
+        variable_intervals[variable_name] = interval
 
     return variable_intervals
+
+
+def extract_variable_expressions(source):
+    parser = tree_sitter.Parser(JAVA_LANGUAGE)
+    source_bytes = source.encode() if isinstance(source, str) else source
+    tree = parser.parse(source_bytes)
+    variable_expressions = {}
+
+    for node in _walk(tree.root_node):
+        if node.type == "assignment_expression":
+            variable_node = node.child_by_field_name("left")
+            value_node = node.child_by_field_name("right")
+        elif node.type == "variable_declarator":
+            variable_node = node.child_by_field_name("name")
+            value_node = node.child_by_field_name("value")
+        else:
+            continue
+
+        if variable_node is None or value_node is None:
+            continue
+
+        variable_expressions[variable_node.text.decode()] = value_node.text.decode()
+
+    return variable_expressions
 
 
 def extract_parameter_intervals(parameters_node):
@@ -207,6 +264,55 @@ def classify_array_access(access, array_lengths, variable_intervals=None):
     return classify_index_interval(index_interval, array_length)
 
 
+def extract_array_access_records(
+    method_name,
+    body,
+    array_lengths,
+    variable_intervals=None,
+):
+    if variable_intervals is None:
+        variable_intervals = {}
+
+    variable_expressions = extract_variable_expressions(body.text)
+    records = []
+
+    for access in extract_array_accesses(body):
+        index_text = access["index"]
+        index_expression = variable_expressions.get(index_text, index_text)
+        relationship = (
+            None
+            if index_expression == index_text
+            else f"{index_text} = {index_expression}"
+        )
+
+        record = {
+            "method": method_name,
+            "array": access["array"],
+            "index": index_text,
+            "index_expression": index_expression,
+            "relationship": relationship,
+            "array_length": array_lengths.get(access["array"]),
+            "classification": classify_array_access(
+                access,
+                array_lengths,
+                variable_intervals,
+            ),
+            "start": access["start"],
+            "end": access["end"],
+        }
+        records.append(record)
+
+    return records
+
+
+def out_of_bounds_result(classifications):
+    if "unsafe" in classifications:
+        return "out of bounds;found"
+    if "maybe" in classifications or "unknown" in classifications:
+        return "out of bounds;maybe"
+    return "out of bounds;not-found"
+
+
 def main():
     methodid = jpamb.getmethodid(
         "syntaxer",
@@ -284,19 +390,19 @@ def main():
     body = method_node.child_by_field_name("body")
     assert body and body.text
 
-    array_accesses = extract_array_accesses(body)
-
-    array_lengths = extract_array_lengths(source)
-    variable_intervals = extract_parameter_intervals(p)
-    variable_intervals.update(extract_variable_intervals(body.text))
-
-    classifications = [
-        classify_array_access(access, array_lengths, variable_intervals)
-        for access in array_accesses
-    ]
+    array_lengths = extract_array_lengths(body.text)
+    parameter_intervals = extract_parameter_intervals(p)
+    variable_intervals = extract_variable_intervals(body.text, parameter_intervals)
+    access_records = extract_array_access_records(
+        method_name,
+        body,
+        array_lengths,
+        variable_intervals,
+    )
+    classifications = [record["classification"] for record in access_records]
 
     # JPAMB reads protocol results from stdout; details go to stderr.
-    for access in array_accesses:
+    for access in access_records:
         print(
             f"array access: {access['array']} "
             f"[{access['index']}] "
@@ -305,12 +411,7 @@ def main():
             file=sys.stderr,
         )
 
-    if "unsafe" in classifications:
-        print("out of bounds;found")
-    elif "unknown" in classifications:
-        print("out of bounds;maybe")
-    else:
-        print("out of bounds;not-found")
+    print(out_of_bounds_result(classifications))
 
     assert_q = tree_sitter.Query(JAVA_LANGUAGE, "(assert_statement) @assert")
 
