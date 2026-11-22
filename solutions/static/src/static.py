@@ -692,10 +692,12 @@ class AbstractInterpreter:
                 if before is None:
                     after = st
                 else:
-                    after = before | st
-                    if (issubclass(self.domain, ListDomain) and pc_.method == pc.method
-                            and pc_.offset <= pc.offset):
-                        after = before.widen(after)
+                    joined = before | st
+                    is_back_edge = (
+                        pc_.method == pc.method
+                        and pc_.offset <= pc.offset
+                    )
+                    after = before.widen(joined) if is_back_edge else joined
                 if before is None or after != before:
                     self.states[pc_] = after
                     self.worklist.append(pc_)

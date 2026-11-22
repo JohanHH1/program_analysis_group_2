@@ -28,6 +28,7 @@ def st_signset():
         st.sets(st.integers(min_value=-1, max_value=1)).map(frozenset).map(ab.SignSet)
     )
 
+
 def test_interval_abstract():
     values = {jvms.StackInt(-2), jvms.StackInt(3), jvms.StackInt(5)}
 
@@ -101,8 +102,8 @@ def test_interval_order_means_set_inclusion():
     assert not narrow > wide
     assert not narrow < overlapping
     assert not narrow > overlapping
-    assert not narrow < narrow
-    assert not narrow > narrow
+    assert not narrow < narrow  # noqa: PLR0124 - explicitly test irreflexivity
+    assert not narrow > narrow  # noqa: PLR0124 - explicitly test irreflexivity
 
 
 def test_interval_order_handles_unbounded_intervals():
@@ -110,6 +111,7 @@ def test_interval_order_handles_unbounded_intervals():
     assert ab.Interval(2, 4) < ab.Interval(2, None)
     assert ab.Interval(None, 4) > ab.Interval(2, 4)
     assert ab.Interval(2, None) > ab.Interval(2, 4)
+
 
 @given(st_signset(), st_signset(), st_signset())
 def test_signset_is_poset(a: ab.SignSet, b: ab.SignSet, c: ab.SignSet):
@@ -141,9 +143,7 @@ def arithmetic(opr, x, y):
 
 
 @given(
-    st.sampled_from([jvm.BinaryOpr.Add,jvm.BinaryOpr.Sub,
-        jvm.BinaryOpr.Mul]),
-    
+    st.sampled_from([jvm.BinaryOpr.Add, jvm.BinaryOpr.Sub, jvm.BinaryOpr.Mul]),
     st.sets(st_stack_ints()),
     st.sets(
         st_stack_ints(),

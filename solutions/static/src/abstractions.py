@@ -171,6 +171,11 @@ class chooseDomain(Abstraction, Lattice):
         """Keep values that can satisfy this branch's comparison."""
         ...
 
+    @abstractmethod
+    def widen(self, other: Self) -> Self:
+        """Accelerate an ascending chain while remaining an over-approximation."""
+        ...
+
     def is_bottom(self) -> bool:
         return self == type(self).bot()
 
@@ -241,6 +246,10 @@ class SignSet(chooseDomain):
             sign for sign in self.signs
             if truth in type(self)(frozenset([sign])).compare(other, opr)
         ))
+
+    def widen(self, other: Self) -> Self:
+        # SignSet has finite height, so its join already guarantees termination.
+        return self | other
 
     def arithmetic(self, other: "SignSet", opr: jvm.BinaryOpr) -> tuple[
         "SignSet", set[str]]:
@@ -497,6 +506,25 @@ class Interval(chooseDomain):
             max_value = max(self.max, other.max)
         return Interval(min_value, max_value)
 
+    def widen(self, other: Self) -> Self:
+        """Widen bounds that keep moving away from the current interval."""
+        if self.is_bottom():
+            return other
+        if other.is_bottom():
+            return self
+
+        if self.min is None or other.min is None or other.min < self.min:
+            lower = None
+        else:
+            lower = self.min
+
+        if self.max is None or other.max is None or other.max > self.max:
+            upper = None
+        else:
+            upper = self.max
+
+        return type(self)(lower, upper)
+
     def __and__(self, other: "Interval") -> "Interval":
         if not isinstance(other, Interval):
             return NotImplemented
@@ -744,6 +772,9 @@ class SignInterval(chooseDomain):
         if not isinstance(other, SignInterval):
             return NotImplemented
         return type(self)(self.sign | other.sign, self.interval | other.interval)
+
+    def widen(self, other: Self) -> Self:
+        return type(self)(self.sign.widen(other.sign), self.interval.widen(other.interval))
 
     def __and__(self, other: Self) -> Self:
         if not isinstance(other, SignInterval):
@@ -1024,6 +1055,9 @@ class Constant(chooseDomain):
         if self == other or other == self.top():
             return self
         return other if self == self.top() else self.bot()
+
+    def widen(self, other):
+        return self | other
 
     def arithmetic(self, other, opr):
         if (opr == jvm.BinaryOpr.Rem and isinstance(self.value, int)

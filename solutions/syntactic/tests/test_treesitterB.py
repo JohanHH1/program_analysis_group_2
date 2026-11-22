@@ -1,18 +1,16 @@
 import tree_sitter
 import tree_sitter_java
-
+from abstractions import Interval
 from syntactic_treesitterB import (
-    extract_array_accesses,
-    extract_array_lengths,
     allowed_index_range,
     classify_array_access,
     classify_index_interval,
-    index_to_interval,
-    extract_variable_intervals,
+    extract_array_accesses,
+    extract_array_lengths,
     extract_parameter_intervals,
+    extract_variable_intervals,
+    index_to_interval,
 )
-from abstractions import Interval
-
 
 JAVA_LANGUAGE = tree_sitter.Language(tree_sitter_java.language())
 
@@ -26,6 +24,7 @@ def method_body(source):
     )
     return tree_sitter.QueryCursor(query).captures(tree.root_node)["body"][0]
 
+
 def test_extract_array_lengths():
     source = """
     class Example {
@@ -36,6 +35,7 @@ def test_extract_array_lengths():
     """
 
     assert extract_array_lengths(source) == {"values": 3}
+
 
 def test_empty_array_no_allowed_indexes():
     source = """
@@ -48,8 +48,10 @@ def test_empty_array_no_allowed_indexes():
     assert extract_array_lengths(source) == {"values": 0}
     assert list(allowed_index_range(0)) == []
 
+
 def test_length_three_allows_indexes_zero_to_two():
     assert list(allowed_index_range(3)) == [0, 1, 2]
+
 
 def test_source_without_array_has_no_lengths():
     source = """
@@ -151,6 +153,7 @@ def test_classifies_unknown_index():
 
     assert classify_array_access(access, {"values": 3}) == "unknown"
 
+
 def test_integration_extracts_and_classifies():
     source = """
     class Example {
@@ -163,9 +166,9 @@ def test_integration_extracts_and_classifies():
     }
     """
     body = method_body(source)
-    #reads array lengths
+    # reads array lengths
     array_lengths = extract_array_lengths(source)
-    #looks for array accesses {"array": "values", "index": "0"}, osv
+    # looks for array accesses {"array": "values", "index": "0"}, osv
     accesses = extract_array_accesses(body)
     classifications = {
         access["index"]: classify_array_access(access, array_lengths)
@@ -177,6 +180,7 @@ def test_integration_extracts_and_classifies():
         "3": "unsafe",
         "input": "unknown",
     }
+
 
 def test_expression_index_is_unknown():
     source = """
@@ -306,9 +310,9 @@ def test_integer_parameter_starts_as_top_interval():
         JAVA_LANGUAGE,
         "(method_declaration parameters: (formal_parameters) @parameters)",
     )
-    parameters = tree_sitter.QueryCursor(query).captures(tree.root_node)[
-        "parameters"
-    ][0]
+    parameters = tree_sitter.QueryCursor(query).captures(tree.root_node)["parameters"][
+        0
+    ]
 
     assert extract_parameter_intervals(parameters) == {"input": Interval.top()}
 
