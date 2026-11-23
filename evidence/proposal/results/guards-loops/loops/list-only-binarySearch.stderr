@@ -1,0 +1,232 @@
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:0:
+ > push:I 5
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:3:
+ > push:I 0
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:4:
+ > push:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:7:
+ > push:I 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:8:
+ > push:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:10:
+ > dup 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:11:
+ > push:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:12:
+ > push:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:13:
+ > array_store I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:14:
+ > dup 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:15:
+ > push:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:16:
+ > push:I 10
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:17:
+ > array_store I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:18:
+ > dup 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:19:
+ > push:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:20:
+ > push:I 40
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:21:
+ > array_store I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:22:
+ > store:A 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:23:
+ > push:I 0
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:24:
+ > store:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:25:
+ > load:A 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:26:
+ > arraylength
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:27:
+ > push:I 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:28:
+ > binary:I sub
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:29:
+ > store:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:30:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:31:
+ > load:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:32:
+ > if gt 62
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:33:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:34:
+ > load:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:35:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:36:
+ > binary:I sub
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:37:
+ > push:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:38:
+ > binary:I div
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:39:
+ > binary:I add
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:40:
+ > store:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:41:
+ > load:A 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:42:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:43:
+ > array_load:I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:44:
+ > load:I 0
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:45:
+ > if ne 47
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:46:
+ > return:V
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:47:
+ > load:A 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:48:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:49:
+ > array_load:I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:50:
+ > load:I 0
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:51:
+ > if ge 57
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:52:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:57:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:53:
+ > push:I 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:58:
+ > push:I 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:54:
+ > binary:I add
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:59:
+ > binary:I sub
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:55:
+ > store:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:60:
+ > store:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:56:
+ > goto 61
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:61:
+ > goto 30
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:61:
+ > goto 30
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:30:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:31:
+ > load:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:32:
+ > if gt 62
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:33:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:62:
+ > get static jpamb.cases.Arrays.$assertionsDisabled:Z
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:34:
+ > load:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:63:
+ > ifz ne 68
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:35:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:64:
+ > new java.lang.AssertionError
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:36:
+ > binary:I sub
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:37:
+ > push:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:38:
+ > binary:I div
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:39:
+ > binary:I add
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:40:
+ > store:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:41:
+ > load:A 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:42:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:43:
+ > array_load:I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:44:
+ > load:I 0
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:45:
+ > if ne 47
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:46:
+ > return:V
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:47:
+ > load:A 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:48:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:49:
+ > array_load:I
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:50:
+ > load:I 0
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:51:
+ > if ge 57
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:52:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:57:
+ > load:I 4
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:53:
+ > push:I 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:58:
+ > push:I 1
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:54:
+ > binary:I add
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:59:
+ > binary:I sub
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:55:
+ > store:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:60:
+ > store:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:56:
+ > goto 61
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:61:
+ > goto 30
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:30:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:31:
+ > load:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:32:
+ > if gt 62
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:33:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:62:
+ > get static jpamb.cases.Arrays.$assertionsDisabled:Z
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:34:
+ > load:I 3
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:63:
+ > ifz ne 68
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:35:
+ > load:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:64:
+ > new java.lang.AssertionError
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:36:
+ > binary:I sub
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:37:
+ > push:I 2
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:38:
+ > binary:I div
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:39:
+ > binary:I add
+Stepping jpamb.cases.Arrays.binarySearch:(I)V:40:
+ > store:I 4
+Possible array-read bounds error at jpamb.cases.Arrays.binarySearch:(I)V:43: index=unknown, array length=5:5
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the input shape or index expression is not supported.
+Possible array-read bounds error at jpamb.cases.Arrays.binarySearch:(I)V:49: index=unknown, array length=5:5
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the input shape or index expression is not supported.

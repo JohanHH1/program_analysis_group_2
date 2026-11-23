@@ -1,0 +1,31 @@
+method,scope_label,concrete_outcomes,analysis,status,prediction,classification,elapsed_seconds
+guardedBoth,safe,ok,syntactic,ok,maybe,warning on safe method,0.291739
+guardedBoth,safe,ok,sign,ok,maybe,warning on safe method,0.309683
+guardedBoth,safe,ok,interval,ok,no,no warning on safe method,0.324028
+guardedBoth,safe,ok,sign+interval,ok,no,no warning on safe method,0.452529
+guardedBoth,safe,ok,sign+interval+list,ok,no,no warning on safe method,0.315865
+guardedEarlyReturn,safe,ok,syntactic,ok,maybe,warning on safe method,0.253603
+guardedEarlyReturn,safe,ok,sign,ok,maybe,warning on safe method,0.302607
+guardedEarlyReturn,safe,ok,interval,ok,no,no warning on safe method,0.301825
+guardedEarlyReturn,safe,ok,sign+interval,ok,no,no warning on safe method,0.308499
+guardedEarlyReturn,safe,ok,sign+interval+list,ok,no,no warning on safe method,0.295731
+guardedOffset,safe,ok,syntactic,ok,maybe,warning on safe method,0.279024
+guardedOffset,safe,ok,sign,ok,maybe,warning on safe method,0.246982
+guardedOffset,safe,ok,interval,ok,no,no warning on safe method,0.243116
+guardedOffset,safe,ok,sign+interval,ok,no,no warning on safe method,0.282294
+guardedOffset,safe,ok,sign+interval+list,ok,no,no warning on safe method,0.312025
+inclusiveUpper,unsafe,ok | out of bounds,syntactic,ok,maybe,warning on unsafe method,0.277706
+inclusiveUpper,unsafe,ok | out of bounds,sign,ok,maybe,warning on unsafe method,0.320162
+inclusiveUpper,unsafe,ok | out of bounds,interval,ok,maybe,warning on unsafe method,0.321109
+inclusiveUpper,unsafe,ok | out of bounds,sign+interval,ok,maybe,warning on unsafe method,0.322125
+inclusiveUpper,unsafe,ok | out of bounds,sign+interval+list,ok,maybe,warning on unsafe method,0.433678
+lowerBoundOnly,unsafe,ok | out of bounds,syntactic,ok,maybe,warning on unsafe method,0.304796
+lowerBoundOnly,unsafe,ok | out of bounds,sign,ok,maybe,warning on unsafe method,0.243412
+lowerBoundOnly,unsafe,ok | out of bounds,interval,ok,maybe,warning on unsafe method,0.238130
+lowerBoundOnly,unsafe,ok | out of bounds,sign+interval,ok,maybe,warning on unsafe method,0.233063
+lowerBoundOnly,unsafe,ok | out of bounds,sign+interval+list,ok,maybe,warning on unsafe method,0.203249
+upperBoundOnly,unsafe,ok | out of bounds,syntactic,ok,maybe,warning on unsafe method,0.188933
+upperBoundOnly,unsafe,ok | out of bounds,sign,ok,maybe,warning on unsafe method,0.196454
+upperBoundOnly,unsafe,ok | out of bounds,interval,ok,maybe,warning on unsafe method,0.199552
+upperBoundOnly,unsafe,ok | out of bounds,sign+interval,ok,maybe,warning on unsafe method,0.211675
+upperBoundOnly,unsafe,ok | out of bounds,sign+interval+list,ok,maybe,warning on unsafe method,0.224425

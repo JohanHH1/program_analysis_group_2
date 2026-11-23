@@ -1,0 +1,34 @@
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:0:
+ > push:I 2
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:2:
+ > dup 1
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:3:
+ > push:I 0
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:4:
+ > push:I 0
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:5:
+ > array_store I
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:6:
+ > dup 1
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:7:
+ > push:I 1
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:8:
+ > push:I 0
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:9:
+ > array_store I
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:10:
+ > store:A 0
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:11:
+ > load:A 0
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:12:
+ > push:I 3
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:13:
+ > push:I 0
+Stepping jpamb.cases.Arrays.arrayOutOfBounds:()V:14:
+ > array_store I
+Possible array-write bounds error at jpamb.cases.Arrays.arrayOutOfBounds:()V:14: index={+}@3:3, array length=2:2
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before writing.
+Boundary tests unavailable: the input shape or index expression is not supported.

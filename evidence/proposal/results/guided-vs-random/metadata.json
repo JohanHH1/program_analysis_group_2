@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-11-22T19:35:17.246847+00:00",
+  "git_head": "5e4723cbeaa43e97a5138497104be0b53dce22b2",
+  "python": "3.13.5",
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+  "java_image": "ghcr.io/kalhauge/jvm2json@sha256:86c333ed74caf4459a17b05cd03b7b32f3bd5814b7826aa0da7f9a260562b377",
+  "domain": "sign+interval+list",
+  "input_range_inclusive": [
+    -10,
+    10
+  ],
+  "budget": 4,
+  "random_seeds": [
+    0,
+    29
+  ],
+  "random_sampling": "uniform without replacement",
+  "run_order": "guided first for even seeds, random first for odd seeds",
+  "array_input": "five zero integers",
+  "max_concrete_steps": 100,
+  "timing": "in-process wall time; includes method loading, guided analysis or random sampling, execution, and harness overhead; Java verification is excluded",
+  "oracle_cases": 84,
+  "campaigns": 240
+}

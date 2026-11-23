@@ -1,0 +1,24 @@
+Stepping jpamb.cases.Loops.terminates:()V:0:
+ > push:I 0
+Stepping jpamb.cases.Loops.terminates:()V:1:
+ > store:I 0
+Stepping jpamb.cases.Loops.terminates:()V:2:
+ > load:I 0
+Stepping jpamb.cases.Loops.terminates:()V:3:
+ > load:I 0
+Stepping jpamb.cases.Loops.terminates:()V:4:
+ > push:I 1
+Stepping jpamb.cases.Loops.terminates:()V:5:
+ > binary:I add
+Stepping jpamb.cases.Loops.terminates:()V:6:
+ > cast I S
+Stepping jpamb.cases.Loops.terminates:()V:7:
+ > store:I 0
+Stepping jpamb.cases.Loops.terminates:()V:8:
+ > ifz eq 10
+Stepping jpamb.cases.Loops.terminates:()V:10:
+ > get static jpamb.cases.Loops.$assertionsDisabled:Z
+Stepping jpamb.cases.Loops.terminates:()V:11:
+ > ifz ne 16
+Stepping jpamb.cases.Loops.terminates:()V:12:
+ > new java.lang.AssertionError

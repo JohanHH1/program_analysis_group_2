@@ -1,0 +1,36 @@
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:0:
+ > push:I 5
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:4:
+ > ifz lt 14
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:5:
+ > load:I 0
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:14:
+ > push:I 0
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:6:
+ > push:I 4
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:15:
+ > return:I
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:7:
+ > if ge 14
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:8:
+ > load:A 1
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:14:
+ > push:I 0
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:9:
+ > load:I 0
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:15:
+ > return:I
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:10:
+ > push:I 1
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:11:
+ > binary:I add
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:12:
+ > array_load:I
+Stepping guardcheck.GuardCases.guardedOffset:(I)I:13:
+ > return:I

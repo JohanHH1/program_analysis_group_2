@@ -1,0 +1,10 @@
+case,findings,findings_with_candidates,candidates,tests_reached,tests_confirmed
+offset,1,1,4,4,2
+direct,1,1,4,4,2
+multiplied,1,1,4,4,2
+known-length,1,1,4,4,2
+unknown-length,1,0,0,0,0
+guarded-unsafe,1,1,4,3,1
+constant-write,1,0,0,0,0
+guarded-safe,0,0,0,0,0
+totals: findings=7, findings_with_candidates=5, candidates=20, tests_reached=19, tests_confirmed=9

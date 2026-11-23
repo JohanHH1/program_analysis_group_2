@@ -1,0 +1,30 @@
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:0:
+ > push:I 5
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:4:
+ > load:A 1
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:5:
+ > arraylength
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:6:
+ > if ge 11
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:7:
+ > load:A 1
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:11:
+ > push:I 0
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:8:
+ > load:I 0
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:12:
+ > return:I
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:9:
+ > array_load:I
+Stepping guardcheck.GuardCases.upperBoundOnly:(I)I:10:
+ > return:I
+Possible array-read bounds error at guardcheck.GuardCases.upperBoundOnly:(I)I:9: index={-0+}, array length={+}
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the array length is not a known supported constant.

@@ -1,0 +1,38 @@
+
+Guarded corpus: 6 methods
+method,expected_scope,syntactic,sign+interval,union,intersection
+guardedBoth,safe,1,0,1,0
+guardedEarlyReturn,safe,1,0,1,0
+guardedOffset,safe,1,0,1,0
+inclusiveUpper,unsafe,1,1,1,1
+lowerBoundOnly,unsafe,1,1,1,1
+upperBoundOnly,unsafe,1,1,1,1
+syntactic: safe warnings=3/3, unsafe warnings=3/3
+abstract: safe warnings=0/3, unsafe warnings=3/3
+union: safe warnings=3/3, unsafe warnings=3/3
+intersection: safe warnings=0/3, unsafe warnings=3/3
+
+JPAMB declared array methods: 18 methods
+method,expected_scope,syntactic,sign+interval,union,intersection
+jpamb.cases.Arrays.arrayContent:()V,no-declared-error,1,0,1,0
+jpamb.cases.Arrays.arrayContentAboveMinus13:()V,no-declared-error,1,0,1,0
+jpamb.cases.Arrays.arrayInBounds:()V,no-declared-error,0,0,0,0
+jpamb.cases.Arrays.arrayIsNull:()V,no-declared-error,1,0,1,0
+jpamb.cases.Arrays.arrayIsNullLength:()V,no-declared-error,0,0,0,0
+jpamb.cases.Arrays.arrayLength:()V,no-declared-error,0,0,0,0
+jpamb.cases.Arrays.arrayNotEmpty:([I)V,no-declared-error,0,0,0,0
+jpamb.cases.Arrays.arrayOutOfBounds:()V,declared-error,1,1,1,1
+jpamb.cases.Arrays.arraySometimesNull:(I)V,declared-error,1,1,1,1
+jpamb.cases.Arrays.arraySpellsHello:([C)V,declared-error,1,1,1,1
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,no-declared-error,1,1,1,1
+jpamb.cases.Arrays.binarySearch:(I)V,no-declared-error,1,1,1,1
+jpamb.cases.Arrays.getElement:([II)I,declared-error,1,1,1,1
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,declared-error,1,1,1,1
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,declared-error,1,1,1,1
+jpamb.cases.Arrays.safeExample:(I)I,no-declared-error,1,0,1,0
+jpamb.cases.Arrays.unsafeExample:(I)I,declared-error,1,1,1,1
+jpamb.cases.Arrays.varOutOfBounds:(I)I,declared-error,1,1,1,1
+syntactic: declared-error warnings=8/8, no-declared-error warnings=6/10
+abstract: declared-error warnings=8/8, no-declared-error warnings=2/10
+union: declared-error warnings=8/8, no-declared-error warnings=6/10
+intersection: declared-error warnings=8/8, no-declared-error warnings=2/10

@@ -72,6 +72,43 @@ def test_state_widening_applies_to_locals_and_stack():
     assert widened.stack == (expected,)
 
 
+def test_state_widening_applies_to_array_lengths():
+    value = ab.Interval.from_sign("+")
+    old = State(
+        (value,),
+        (value,),
+        local_lengths=(ab.Interval(1, 1),),
+        stack_lengths=(ab.Interval(1, 1),),
+    )
+    new = State(
+        (value,),
+        (value,),
+        local_lengths=(ab.Interval(1, 2),),
+        stack_lengths=(ab.Interval(1, 2),),
+    )
+
+    widened = old.widen(old | new)
+
+    assert widened.local_lengths == (ab.Interval(1, None),)
+    assert widened.stack_lengths == (ab.Interval(1, None),)
+
+
+def test_state_widening_keeps_unknown_array_length_unknown():
+    value = ab.Interval.from_sign("+")
+    old = State((value,), (value,))
+    new = State(
+        (value,),
+        (value,),
+        local_lengths=(ab.Interval(1, 1),),
+        stack_lengths=(ab.Interval(1, 1),),
+    )
+
+    widened = old.widen(old | new)
+
+    assert widened.local_lengths == (None,)
+    assert widened.stack_lengths == (None,)
+
+
 def test_unrelated_equal_locals_are_not_refined():
     value = ab.SignInterval.top()
     zero = ab.SignInterval.abstract([StackInt(0)])

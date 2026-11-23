@@ -1,0 +1,6 @@
+*;not-found
+assertion error;not-found
+divide by zero;not-found
+null pointer;not-found
+ok;not-found
+out of bounds;found

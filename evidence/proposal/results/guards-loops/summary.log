@@ -1,0 +1,8 @@
+syntactic {'warning on safe method': 3, 'warning on unsafe method': 3}
+sign {'warning on safe method': 3, 'warning on unsafe method': 3}
+interval {'no warning on safe method': 3, 'warning on unsafe method': 3}
+sign+interval {'no warning on safe method': 3, 'warning on unsafe method': 3}
+sign+interval+list {'no warning on safe method': 3, 'warning on unsafe method': 3}
+lengthGrowth before sign=completed, interval=timeout, list-only=completed, sign+interval=timeout, sign+list=completed, interval+list=completed, sign+interval+list=completed
+lengthGrowth after sign=completed, interval=completed, list-only=completed, sign+interval=completed, sign+list=completed, interval+list=completed, sign+interval+list=completed
+Existing loop cases: 56 {'completed': 56}

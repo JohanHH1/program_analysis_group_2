@@ -1,0 +1,6 @@
+*;maybe
+assertion error;no
+divide by zero;no
+null pointer;no
+ok;no
+out of bounds;no

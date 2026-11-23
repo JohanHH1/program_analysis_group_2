@@ -1,0 +1,86 @@
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:0:
+ > push:I 0
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:1:
+ > store:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:2:
+ > push:I 0
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:4:
+ > load:I 2
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:5:
+ > load:A 0
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:6:
+ > arraylength
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:7:
+ > if ge 16
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:8:
+ > load:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:16:
+ > get static jpamb.cases.Arrays.$assertionsDisabled:Z
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:9:
+ > load:A 0
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:17:
+ > ifz ne 25
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:10:
+ > load:I 2
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:18:
+ > load:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:11:
+ > array_load:I
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:19:
+ > push:I 300
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:12:
+ > binary:I add
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:20:
+ > if gt 25
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:13:
+ > store:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:21:
+ > new java.lang.AssertionError
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:14:
+ > incr 2 by 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:15:
+ > goto 4
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:4:
+ > load:I 2
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:5:
+ > load:A 0
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:6:
+ > arraylength
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:7:
+ > if ge 16
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:8:
+ > load:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:16:
+ > get static jpamb.cases.Arrays.$assertionsDisabled:Z
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:9:
+ > load:A 0
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:17:
+ > ifz ne 25
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:10:
+ > load:I 2
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:18:
+ > load:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:11:
+ > array_load:I
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:19:
+ > push:I 300
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:12:
+ > binary:I add
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:20:
+ > if gt 25
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:13:
+ > store:I 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:21:
+ > new java.lang.AssertionError
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:25:
+ > return:V
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:14:
+ > incr 2 by 1
+Stepping jpamb.cases.Arrays.arraySumIsLarge:([I)V:15:
+ > goto 4
+Possible array-read bounds error at jpamb.cases.Arrays.arraySumIsLarge:([I)V:11: index=0:inf, array length=unknown
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the input shape or index expression is not supported.

@@ -198,6 +198,14 @@ class State(sexpr.AsSExpr):
             joined,
             locals=tuple(a.widen(b) for a, b in zip(self.locals, joined.locals)),
             stack=tuple(a.widen(b) for a, b in zip(self.stack, joined.stack)),
+            local_lengths=tuple(
+                a.widen(b) if a is not None and b is not None else None
+                for a, b in zip(self.local_lengths, joined.local_lengths)
+            ),
+            stack_lengths=tuple(
+                a.widen(b) if a is not None and b is not None else None
+                for a, b in zip(self.stack_lengths, joined.stack_lengths)
+            ),
             arrays=tuple((key, before_arrays[key].widen(value) if key in before_arrays else value)
                          for key, value in joined.arrays),
         )

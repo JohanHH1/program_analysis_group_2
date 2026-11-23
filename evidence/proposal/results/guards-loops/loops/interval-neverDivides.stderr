@@ -1,0 +1,10 @@
+Stepping jpamb.cases.Loops.neverDivides:()I:0:
+ > push:I 1
+Stepping jpamb.cases.Loops.neverDivides:()I:1:
+ > store:I 0
+Stepping jpamb.cases.Loops.neverDivides:()I:2:
+ > load:I 0
+Stepping jpamb.cases.Loops.neverDivides:()I:3:
+ > ifz le 5
+Stepping jpamb.cases.Loops.neverDivides:()I:4:
+ > goto 2

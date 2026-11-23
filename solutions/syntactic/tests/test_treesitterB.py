@@ -1,3 +1,9 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
 import tree_sitter
 import tree_sitter_java
 from abstractions import Interval
@@ -327,3 +333,89 @@ def test_unknown_parameter_can_still_be_analyzed_as_maybe():
     )
 
     assert result == "maybe"
+
+
+def test_array_length_from_new_array():
+    assert extract_array_lengths(
+        "class Example { void f() { int[] a = new int[5]; } }"
+    ) == {"a": 5}
+
+
+def test_reassigned_variables_and_arrays_are_not_treated_as_constants():
+    source = """class Example { void f() {
+        int i = 0; int[] a = {1, 2, 3}; i++; a = new int[1];
+    } }"""
+    assert extract_variable_intervals(source) == {}
+    assert extract_array_lengths(source) == {}
+
+
+def test_shadowed_names_are_not_treated_as_unique_constants():
+    source = """class Example { void f() {
+        { int i = 0; int[] a = {1}; }
+        { int i = 1; int[] a = {1, 2}; }
+    } }"""
+    assert extract_variable_intervals(source) == {}
+    assert extract_array_lengths(source) == {}
+
+
+def test_unsupported_index_expression_is_unknown():
+    access = {"array": "values", "index": "input * 2"}
+    assert (
+        classify_array_access(access, {"values": 3}, {"input": Interval.top()})
+        == "unknown"
+    )
+
+
+@pytest.mark.parametrize(
+    "method",
+    [
+        "varOutOfBounds:(I)I",
+        "getElement:([II)I",
+        "getElementAtInputIndex:(I)I",
+        "getElementAtDoubledIndex:(I)I",
+        "safeExample:(I)I",
+    ],
+)
+def test_entry_point_reports_uncertain_array_accesses(method):
+    root = Path(__file__).resolve().parents[3]
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from syntactic_treesitterB import main; main()",
+            "jpamb.cases.Arrays." + method,
+        ],
+        cwd=root,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "out of bounds;maybe" in result.stdout
+    assert "array access:" in result.stderr
+
+
+def test_entry_point_does_not_use_array_length_from_another_method(tmp_path):
+    package = tmp_path / "cases" / "example"
+    package.mkdir(parents=True)
+    (package / "Example.java").write_text("""
+        package example;
+        class Example {
+          static int first(int[] values) { return values[0]; }
+          static int second() { int[] values = {1, 2, 3}; return values[0]; }
+        }
+    """)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from syntactic_treesitterB import main; main()",
+            "example.Example.first:([I)I",
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "out of bounds;maybe" in result.stdout

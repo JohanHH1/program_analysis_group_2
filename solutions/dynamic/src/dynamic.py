@@ -291,9 +291,13 @@ def fuzz_input(rand: random.Random, methodid: jvm.AbsMethodID) -> jpamb.case.Inp
     for p in methodid.extension.params:
         match p:
             case jvm.Int():
-                input.append(jpamb.case.Int(rand.randint(-(1 << 31), 1 << 31)))
+                input.append(jpamb.case.Int(rand.randint(-(1 << 31), (1 << 31) - 1)))
             case jvm.Boolean():
                 input.append(jpamb.case.Boolean(1 == rand.randint(0, 1)))
+            case jvm.Array(contains=jvm.Int()):
+                length = rand.randint(0, 10)
+                values = tuple(rand.randint(-(1 << 31), (1 << 31) - 1) for _ in range(length))
+                input.append(jpamb.case.Array(jvm.Int(), values))
             case a:
                 raise NotImplementedError(
                     "Don't know how to create random values for {input}"

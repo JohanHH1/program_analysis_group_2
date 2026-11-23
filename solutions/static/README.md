@@ -69,7 +69,7 @@ JPAMB_DOMAIN=list static-interpreter 'jpamb.cases.Arrays.arraySpellsHello:([C)V'
 ```
 
 With unknown inputs, references can be null and array contents and lengths
-can be unknown. List mode widens growing bounds on backward edges. Weak
+can be unknown. The analysis widens scalar values and known array-length bounds on backward edges, and list-enabled modes also widen heap summaries. Weak
 stores, widening, and loss of relationships between indices and elements
 can leave extra outcomes in loops such as `binarySearch`. Multidimensional
 arrays and `java.util.List` operations are outside this model. Scalar

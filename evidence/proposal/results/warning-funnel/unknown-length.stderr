@@ -1,0 +1,20 @@
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:7:
+ > return:I
+Possible array-read bounds error at jpamb.cases.Arrays.getElement:([II)I:6: index={-0+}@-inf:inf, array length=unknown
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the array length is not a known supported constant.

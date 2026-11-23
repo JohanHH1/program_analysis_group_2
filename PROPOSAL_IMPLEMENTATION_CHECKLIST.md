@@ -7,15 +7,17 @@ Status reflects the list branch after merging main commit `60818ff` and checks r
 ## Analysis implementation
 
 - [x] Document the Python analyzer and boundary-testing subset, input types, and known limitations. [Scope and reproduction commands](evidence/proposal/SUPPORTED_JAVA_SUBSET.md) · [Test output](evidence/proposal/results/supported-subset-tests.log). This is an implementation scope, not a proof of soundness for all programs in it.
-- [ ] Implement syntactic analysis that identifies potentially unsafe array accesses (ISY). An array-oriented syntactic implementation exists in `solutions/syntactic/src/syntactic_treesitterB.py`; its coverage and integration with the remaining pipeline need evaluation.
+- [x] Implement and evaluate syntactic analysis for supported array-access patterns (ISY). [Scope and comparison](evidence/proposal/SYNTACTIC_ARRAY_ANALYSIS.md) · [Test output](evidence/proposal/results/syntactic-tests-current.log). Branch sensitivity and integration with the abstract pipeline remain open below.
 - [x] Provide sign and interval analysis that can be selected and tested independently.
 - [x] Integrate sign and interval abstractions into a combined domain (NAB).
 - [x] Track possible integer inputs and array indices through supported operations and branches.
 - [x] Detect potentially negative indices and indices greater than or equal to the array length for supported array accesses.
-- [ ] Account for bounds checks on paths to accesses and evaluate how reliably the analysis distinguishes protected accesses. Branch refinement and safe examples exist, but the planned precision evaluation remains.
+- [x] Evaluate bounds-check precision on six selected guarded methods. Interval-based configurations distinguish all three safe and three unsafe examples; syntactic and sign warn on all six. [Results and scope](evidence/proposal/GUARDS_LOOPS_AND_COMPARISON.md). Broader precision evaluation remains open below.
 - [x] Use a worklist to analyze states until a fixed point (IBA).
-- [ ] Establish termination and limitations for loops in the supported subset. Main now widens interval and sign+interval states on backward edges. The three methods that previously timed out completed in targeted checks, but termination for every supported program and the resulting precision tradeoffs still need evaluation.
-- [ ] Connect or otherwise evaluate syntactic, sign, and interval analyses against the proposal's hypothesis. The proposal leaves the architecture open.
+- [x] Test loop convergence and document observed limitations on eight JPAMB methods and a growing-array-length loop. [Results](evidence/proposal/GUARDS_LOOPS_AND_COMPARISON.md).
+- [ ] Establish a general termination argument for the supported subset and assess widening precision. The sampled runs are not a proof for every program.
+- [x] Compare syntactic, sign, and interval-based results on the six guarded methods. [Comparison](evidence/proposal/GUARDS_LOOPS_AND_COMPARISON.md).
+- [x] Evaluate simple method-level combinations of syntactic and abstract warnings on the selected guarded and JPAMB array methods. Neither union nor intersection improves detection over sign+interval on these cases. [Comparison and limitations](evidence/proposal/SYNTACTIC_COMBINATION_EVALUATION.md).
 
 ## Findings and boundary tests
 
@@ -41,11 +43,14 @@ Status reflects the list branch after merging main commit `60818ff` and checks r
 ## Evaluation and optimization
 
 - [x] Compare sign, interval, sign+interval, and sign+interval+list predictions on the same declared array cases. [Post-merge per-case comparison](evidence/proposal/results/main-60818/bounds-case-evaluation.csv).
-- [ ] Compare guided boundary tests with unguided random input generation under documented, comparable conditions. Use the same programs and input scope, record test counts and time to error, and repeat runs for statistical evaluation. The existing random generator does not yet cover array inputs.
-- [ ] Measure the path from warning to reproduced error: count findings, findings for which a test was generated, tests reaching the intended access, and tests reproducing the error.
-- [ ] Measure correctly detected errors, false alarms, missed errors, time to find an error, and number of generated tests.
-- [ ] Evaluate generated test usefulness and computational cost.
-- [ ] Perform statistical analysis of evaluation results (EST).
+- [x] Compare guided boundary tests with unguided random input generation under documented, comparable conditions for the four selected array methods. [Procedure, raw results, and limitations](evidence/proposal/GUIDED_RANDOM_EVALUATION.md). Extend the corpus and statistical evaluation below before drawing a general conclusion.
+- [x] Measure the path from warning to reproduced error on eight selected scenarios: count findings, findings with generated tests, tests reaching the intended access, and tests reproducing the error. [Counts and limitations](evidence/proposal/WARNING_FUNNEL_AND_TEST_COST.md).
+- [x] Summarize correctly detected errors, false alarms, missed errors, time to find an error, and generated-test counts for the existing selected experiments. [Results and limitations](evidence/proposal/EVALUATION_SUMMARY.md).
+- [ ] Measure these outcomes on a broader, defined corpus and comparable experimental conditions.
+- [x] Evaluate generated-test usefulness and computational cost on four selected methods using the guided-versus-random campaigns. [Results and limitations](evidence/proposal/WARNING_FUNNEL_AND_TEST_COST.md).
+- [ ] Extend the usefulness and computational-cost evaluation to a broader corpus, including safe and harder-to-trigger cases.
+- [x] Calculate descriptive paired statistics for the existing four-method comparison. [Results and limitations](evidence/proposal/EVALUATION_SUMMARY.md).
+- [ ] Perform statistical analysis suitable for a broader evaluation, accounting for dependence and experimental design (EST).
 - [ ] Complete a reproducible optimization evaluation against an agreed baseline (EOP). A standalone C analyzer was measured faster than the Python version on JPAMB with matching predictions for the tested benchmark. It has implementation limits and does not implement the newer Python boundary-testing feature.
 - [x] Provide runnable examples illustrating analysis and boundary testing in the static solution README (PEX).
 
@@ -64,3 +69,9 @@ See [evidence/proposal](evidence/proposal/README.md) for code locations, saved r
 - Multiplication boundary tests: **315 static tests passed**. The doubled-index example confirms errors for -1 and 2, and successful execution for 0 and 1. All 53 benchmark method predictions matched the pre-change report. [Output](evidence/proposal/results/multiplication-example.stderr) · [Test log](evidence/proposal/results/multiplication-tests.log).
 
 - After merging main, the 33-input bounds evaluation completed without timeouts for sign, interval, sign+interval, and sign+interval+list. Each detected all 10 observed errors. [Summary](evidence/proposal/results/main-60818/bounds-summary.log) · [Per-case results](evidence/proposal/results/main-60818/bounds-case-evaluation.csv).
+
+## Optional extensions
+
+These items are potential extensions, not necessary to answer the proposal's main research question. The existing evidence can instead be reported with its limitations.
+
+- [ ] Evaluate an actual integrated pipeline or other integration strategies if pursued. The current analyses run separately; the offline comparison does not test passing findings or information between them.

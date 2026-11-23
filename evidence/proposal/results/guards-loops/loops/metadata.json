@@ -1,0 +1,23 @@
+{
+  "domains": [
+    "sign",
+    "interval",
+    "list-only",
+    "sign+interval",
+    "sign+list",
+    "interval+list",
+    "sign+interval+list"
+  ],
+  "methods": [
+    "jpamb.cases.Loops.forever:()V",
+    "jpamb.cases.Loops.neverAsserts:()V",
+    "jpamb.cases.Loops.neverDivides:()I",
+    "jpamb.cases.Loops.terminates:()V",
+    "jpamb.cases.Dependent.divisionLoop:(I)V",
+    "jpamb.cases.Arrays.arraySumIsLarge:([I)V",
+    "jpamb.cases.Arrays.binarySearch:(I)V",
+    "jpamb.cases.Calls.allPrimesArePositive:(I)V"
+  ],
+  "timeout_seconds": 10,
+  "interpretation": "A completed analysis does not prove the analyzed Java program terminates."
+}

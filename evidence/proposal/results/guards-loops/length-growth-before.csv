@@ -1,0 +1,8 @@
+domain,method,status,elapsed_seconds
+sign,guardcheck.GuardCases.lengthGrowth:()V,completed,0.186070
+interval,guardcheck.GuardCases.lengthGrowth:()V,timeout,5.007667
+list-only,guardcheck.GuardCases.lengthGrowth:()V,completed,0.197180
+sign+interval,guardcheck.GuardCases.lengthGrowth:()V,timeout,5.007664
+sign+list,guardcheck.GuardCases.lengthGrowth:()V,completed,0.195479
+interval+list,guardcheck.GuardCases.lengthGrowth:()V,completed,0.191949
+sign+interval+list,guardcheck.GuardCases.lengthGrowth:()V,completed,0.204058

@@ -1,0 +1,19 @@
+method,declared_outcomes,syntactic,sign,interval,sign+interval
+jpamb.cases.Arrays.arrayContent:()V,assertion error,maybe,maybe,no,no
+jpamb.cases.Arrays.arrayContentAboveMinus13:()V,ok,maybe,maybe,no,no
+jpamb.cases.Arrays.arrayInBounds:()V,ok,not-found,maybe,no,no
+jpamb.cases.Arrays.arrayIsNull:()V,null pointer,maybe,no,no,no
+jpamb.cases.Arrays.arrayIsNullLength:()V,null pointer,not-found,no,no,no
+jpamb.cases.Arrays.arrayLength:()V,ok,not-found,maybe,no,no
+jpamb.cases.Arrays.arrayNotEmpty:([I)V,assertion error | ok,not-found,no,no,no
+jpamb.cases.Arrays.arrayOutOfBounds:()V,out of bounds,found,maybe,maybe,maybe
+jpamb.cases.Arrays.arraySometimesNull:(I)V,null pointer | out of bounds,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.arraySpellsHello:([C)V,assertion error | ok | out of bounds,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.arraySumIsLarge:([I)V,assertion error | ok,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.binarySearch:(I)V,assertion error | ok,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.getElement:([II)I,ok | out of bounds,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I,ok | out of bounds,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.getElementAtInputIndex:(I)I,ok | out of bounds,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.safeExample:(I)I,ok,maybe,maybe,no,no
+jpamb.cases.Arrays.unsafeExample:(I)I,ok | out of bounds,maybe,maybe,maybe,maybe
+jpamb.cases.Arrays.varOutOfBounds:(I)I,ok | out of bounds,maybe,maybe,maybe,maybe

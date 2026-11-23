@@ -1,0 +1,19 @@
+{
+  "fixture": "evidence/proposal/fixtures/GuardCases.java",
+  "java_image": "ghcr.io/kalhauge/jvm2json@sha256:86c333ed74caf4459a17b05cd03b7b32f3bd5814b7826aa0da7f9a260562b377",
+  "input_range": [
+    -10,
+    10
+  ],
+  "concrete_executions": 126,
+  "analyzer_timeout_seconds": 10,
+  "analyses": [
+    "sign",
+    "interval",
+    "sign+interval",
+    "sign+interval+list",
+    "syntactic"
+  ],
+  "scope": "six static methods, one integer input, locally allocated length-five integer array; plus a separate length-growth loop",
+  "working_tree_revision": "5e4723cbeaa43e97a5138497104be0b53dce22b2"
+}

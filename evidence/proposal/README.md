@@ -26,11 +26,11 @@ This modifies the chosen virtual environment. Alternatively, install the syntact
 ## Analysis implementation
 
 - **Scope.** [Supported Java subset](SUPPORTED_JAVA_SUBSET.md) describes the Python analyzer and concrete boundary executor, their input and bytecode restrictions, and their limitations. The scope is not a proof of soundness for all programs within it.
-- **Syntactic array analysis.** [syntactic_treesitterB.py](../../solutions/syntactic/src/syntactic_treesitterB.py) contains `extract_array_accesses`, `extract_array_lengths`, `index_to_interval`, and `classify_array_access`. [Its tests](../../solutions/syntactic/tests/test_treesitterB.py) cover individual operations. Coverage and connection to the static pipeline remain to be evaluated. The current output handling also sends a `maybe` classification through to `out of bounds;not-found`, so it needs review before treating it as evidence of a safe access.
+- **Syntactic array analysis.** [syntactic_treesitterB.py](../../solutions/syntactic/src/syntactic_treesitterB.py) contains `extract_array_accesses`, `extract_array_lengths`, `index_to_interval`, and `classify_array_access`. [Its tests](../../solutions/syntactic/tests/test_treesitterB.py) cover individual operations. Coverage and connection to the static pipeline remain to be evaluated. The output now preserves a `maybe` classification. See the [syntactic scope and comparison](SYNTACTIC_ARRAY_ANALYSIS.md) for results and limitations.
 - **Sign, interval, and their product.** The classes `SignSet`, `Interval`, and `SignInterval` are in [abstractions.py](../../solutions/static/src/abstractions.py). `selected_domain` in [static.py](../../solutions/static/src/static.py) selects the requested configuration. The test modules `test_abstractions.py`, `test_sign_interval.py`, and `test_static.py` cover their operations and integration.
 - **Input and bounds tracking.** `initialstate`, `State.assume`, `State.check_bounds`, and the array cases in `manystep` in [static.py](../../solutions/static/src/static.py) implement the analysis. [Array integration tests](../../solutions/static/tests/test_arrays_integration.py) exercise concrete examples and branch behavior. This is evidence of supported cases, not a measured false-positive rate.
 - **Fixed point and loops.** `AbstractInterpreter.step` and `analyse` in [static.py](../../solutions/static/src/static.py) maintain the worklist. List-enabled interval domains widen on backward edges. See the full benchmark logs below for observed timeouts. A termination guarantee for all supported inputs is pending.
-- **Combined syntactic and abstract evaluation.** The implementations exist; evidence that they operate as an integrated pipeline and an evaluation of the hypothesis remain pending.
+- **Combined syntactic and abstract evaluation.** [Offline comparison](SYNTACTIC_COMBINATION_EVALUATION.md) evaluates union and intersection of warnings for selected methods. The tools still run separately; an actual integrated pipeline has not been evaluated.
 
 Run the domain and array tests:
 
@@ -102,7 +102,7 @@ done
 
 The [results directory](results/) has the corresponding `list-analysis-<domain>.log` and `.sexp` reports. Interval and sign+interval each timed out on three loop-heavy methods in all three iterations. Their scores therefore omit those timed-out results and should not be compared as though they cover the same completed methods.
 
-These runs establish that the configurations were exercised. They do not establish the proposed comparison of detection accuracy and false alarms. The evaluation still needs an agreed corpus with expected outcomes, matched runs, counts of correct detections, false alarms and missed errors, and a comparison with random testing. The random generator is `fuzz_input` in [dynamic.py](../../solutions/dynamic/src/dynamic.py). It currently supports integer and boolean parameters, rather than array parameters. Time to error, test counts, usefulness, and statistical analysis are also pending.
+These runs establish that the configurations were exercised. They do not establish the proposed comparison of detection accuracy and false alarms. The evaluation still needs an agreed corpus with expected outcomes, matched runs, counts of correct detections, false alarms and missed errors, and a comparison with random testing. The random generator is `fuzz_input` in [dynamic.py](../../solutions/dynamic/src/dynamic.py). It supports integer and boolean parameters and now integer-array parameters. Time to error, test counts, usefulness, and statistical analysis are also pending.
 
 ## C analyzer and performance
 
@@ -248,3 +248,13 @@ The earlier evidence in this folder remains a historical record of the pre-merge
 All seven full JPAMB domain runs completed after the merge with no reported timeouts. Their logs and reports are saved as `main-60818-<domain>.log` and `.sexp` in [main-60818](results/main-60818/). Run the domain loop in the full analysis section above to reproduce them.
 
 The standalone C analyzer was also rerun with all three domains. Its predictions matched the merged Python analyzer on all 53 methods and three iterations, as recorded in [parity output](results/main-60818/main-60818-parity.log). The hybrid was not rerun after the merge.
+
+The [syntactic array analysis guide](SYNTACTIC_ARRAY_ANALYSIS.md) records the supported patterns, updated tests and JPAMB comparison. It remains a separate entry point from the abstract analysis.
+
+The [guided versus random evaluation](GUIDED_RANDOM_EVALUATION.md) records a first four-method comparison with seeds, test counts, Java oracle results, and in-process timings. Broader cases and statistical analysis remain open.
+
+The [guard, loop, and domain comparison](GUARDS_LOOPS_AND_COMPARISON.md) records six guarded methods, 126 Java executions, a growing-length termination regression, and 56 existing loop runs.
+
+The [warning funnel and test cost evaluation](WARNING_FUNNEL_AND_TEST_COST.md) counts findings, generated candidates, reached accesses, and confirmed errors for eight scenarios, and evaluates the saved guided-versus-random costs on four methods.
+
+The [combined evaluation summary](EVALUATION_SUMMARY.md) brings together the existing detection counts, generation results, and paired descriptive statistics, with reproduction commands and limitations.

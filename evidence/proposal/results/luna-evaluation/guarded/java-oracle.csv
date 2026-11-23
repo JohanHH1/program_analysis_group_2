@@ -1,0 +1,127 @@
+method,input,java_outcome
+guardedBoth,-10,ok
+guardedBoth,-9,ok
+guardedBoth,-8,ok
+guardedBoth,-7,ok
+guardedBoth,-6,ok
+guardedBoth,-5,ok
+guardedBoth,-4,ok
+guardedBoth,-3,ok
+guardedBoth,-2,ok
+guardedBoth,-1,ok
+guardedBoth,0,ok
+guardedBoth,1,ok
+guardedBoth,2,ok
+guardedBoth,3,ok
+guardedBoth,4,ok
+guardedBoth,5,ok
+guardedBoth,6,ok
+guardedBoth,7,ok
+guardedBoth,8,ok
+guardedBoth,9,ok
+guardedBoth,10,ok
+guardedEarlyReturn,-10,ok
+guardedEarlyReturn,-9,ok
+guardedEarlyReturn,-8,ok
+guardedEarlyReturn,-7,ok
+guardedEarlyReturn,-6,ok
+guardedEarlyReturn,-5,ok
+guardedEarlyReturn,-4,ok
+guardedEarlyReturn,-3,ok
+guardedEarlyReturn,-2,ok
+guardedEarlyReturn,-1,ok
+guardedEarlyReturn,0,ok
+guardedEarlyReturn,1,ok
+guardedEarlyReturn,2,ok
+guardedEarlyReturn,3,ok
+guardedEarlyReturn,4,ok
+guardedEarlyReturn,5,ok
+guardedEarlyReturn,6,ok
+guardedEarlyReturn,7,ok
+guardedEarlyReturn,8,ok
+guardedEarlyReturn,9,ok
+guardedEarlyReturn,10,ok
+guardedOffset,-10,ok
+guardedOffset,-9,ok
+guardedOffset,-8,ok
+guardedOffset,-7,ok
+guardedOffset,-6,ok
+guardedOffset,-5,ok
+guardedOffset,-4,ok
+guardedOffset,-3,ok
+guardedOffset,-2,ok
+guardedOffset,-1,ok
+guardedOffset,0,ok
+guardedOffset,1,ok
+guardedOffset,2,ok
+guardedOffset,3,ok
+guardedOffset,4,ok
+guardedOffset,5,ok
+guardedOffset,6,ok
+guardedOffset,7,ok
+guardedOffset,8,ok
+guardedOffset,9,ok
+guardedOffset,10,ok
+inclusiveUpper,-10,ok
+inclusiveUpper,-9,ok
+inclusiveUpper,-8,ok
+inclusiveUpper,-7,ok
+inclusiveUpper,-6,ok
+inclusiveUpper,-5,ok
+inclusiveUpper,-4,ok
+inclusiveUpper,-3,ok
+inclusiveUpper,-2,ok
+inclusiveUpper,-1,ok
+inclusiveUpper,0,ok
+inclusiveUpper,1,ok
+inclusiveUpper,2,ok
+inclusiveUpper,3,ok
+inclusiveUpper,4,ok
+inclusiveUpper,5,out of bounds
+inclusiveUpper,6,ok
+inclusiveUpper,7,ok
+inclusiveUpper,8,ok
+inclusiveUpper,9,ok
+inclusiveUpper,10,ok
+lowerBoundOnly,-10,ok
+lowerBoundOnly,-9,ok
+lowerBoundOnly,-8,ok
+lowerBoundOnly,-7,ok
+lowerBoundOnly,-6,ok
+lowerBoundOnly,-5,ok
+lowerBoundOnly,-4,ok
+lowerBoundOnly,-3,ok
+lowerBoundOnly,-2,ok
+lowerBoundOnly,-1,ok
+lowerBoundOnly,0,ok
+lowerBoundOnly,1,ok
+lowerBoundOnly,2,ok
+lowerBoundOnly,3,ok
+lowerBoundOnly,4,ok
+lowerBoundOnly,5,out of bounds
+lowerBoundOnly,6,out of bounds
+lowerBoundOnly,7,out of bounds
+lowerBoundOnly,8,out of bounds
+lowerBoundOnly,9,out of bounds
+lowerBoundOnly,10,out of bounds
+upperBoundOnly,-10,out of bounds
+upperBoundOnly,-9,out of bounds
+upperBoundOnly,-8,out of bounds
+upperBoundOnly,-7,out of bounds
+upperBoundOnly,-6,out of bounds
+upperBoundOnly,-5,out of bounds
+upperBoundOnly,-4,out of bounds
+upperBoundOnly,-3,out of bounds
+upperBoundOnly,-2,out of bounds
+upperBoundOnly,-1,out of bounds
+upperBoundOnly,0,ok
+upperBoundOnly,1,ok
+upperBoundOnly,2,ok
+upperBoundOnly,3,ok
+upperBoundOnly,4,ok
+upperBoundOnly,5,ok
+upperBoundOnly,6,ok
+upperBoundOnly,7,ok
+upperBoundOnly,8,ok
+upperBoundOnly,9,ok
+upperBoundOnly,10,ok

@@ -1,0 +1,261 @@
+method,strategy,seed,ordinal,input,arguments,outcome,target_reached,confirmed_error,steps,execution_ns
+varOutOfBounds,guided,0,1,-2,(-2),out of bounds,True,True,22,395619
+varOutOfBounds,random,0,1,2,(2),out of bounds,True,True,22,496709
+varOutOfBounds,random,1,1,-6,(-6),out of bounds,True,True,22,456092
+varOutOfBounds,guided,1,1,-2,(-2),out of bounds,True,True,22,384327
+varOutOfBounds,guided,2,1,-2,(-2),out of bounds,True,True,22,443569
+varOutOfBounds,random,2,1,-9,(-9),out of bounds,True,True,22,258578
+varOutOfBounds,random,3,1,-3,(-3),out of bounds,True,True,22,415125
+varOutOfBounds,guided,3,1,-2,(-2),out of bounds,True,True,22,232042
+varOutOfBounds,guided,4,1,-2,(-2),out of bounds,True,True,22,220816
+varOutOfBounds,random,4,1,-3,(-3),out of bounds,True,True,22,347485
+varOutOfBounds,random,5,1,9,(9),out of bounds,True,True,22,436320
+varOutOfBounds,guided,5,1,-2,(-2),out of bounds,True,True,22,208285
+varOutOfBounds,guided,6,1,-2,(-2),out of bounds,True,True,22,220390
+varOutOfBounds,random,6,1,8,(8),out of bounds,True,True,22,224051
+varOutOfBounds,random,7,1,0,(0),ok,True,False,23,691054
+varOutOfBounds,random,7,2,-6,(-6),out of bounds,True,True,22,437770
+varOutOfBounds,guided,7,1,-2,(-2),out of bounds,True,True,22,217870
+varOutOfBounds,guided,8,1,-2,(-2),out of bounds,True,True,22,216775
+varOutOfBounds,random,8,1,-3,(-3),out of bounds,True,True,22,235989
+varOutOfBounds,random,9,1,4,(4),out of bounds,True,True,22,290802
+varOutOfBounds,guided,9,1,-2,(-2),out of bounds,True,True,22,211669
+varOutOfBounds,guided,10,1,-2,(-2),out of bounds,True,True,22,216386
+varOutOfBounds,random,10,1,8,(8),out of bounds,True,True,22,254740
+varOutOfBounds,random,11,1,4,(4),out of bounds,True,True,22,230157
+varOutOfBounds,guided,11,1,-2,(-2),out of bounds,True,True,22,390993
+varOutOfBounds,guided,12,1,-2,(-2),out of bounds,True,True,22,215186
+varOutOfBounds,random,12,1,5,(5),out of bounds,True,True,22,238663
+varOutOfBounds,random,13,1,-2,(-2),out of bounds,True,True,22,268911
+varOutOfBounds,guided,13,1,-2,(-2),out of bounds,True,True,22,216348
+varOutOfBounds,guided,14,1,-2,(-2),out of bounds,True,True,22,213677
+varOutOfBounds,random,14,1,-7,(-7),out of bounds,True,True,22,230750
+varOutOfBounds,random,15,1,-4,(-4),out of bounds,True,True,22,278377
+varOutOfBounds,guided,15,1,-2,(-2),out of bounds,True,True,22,230517
+varOutOfBounds,guided,16,1,-2,(-2),out of bounds,True,True,22,406279
+varOutOfBounds,random,16,1,1,(1),ok,True,False,23,250362
+varOutOfBounds,random,16,2,5,(5),out of bounds,True,True,22,189098
+varOutOfBounds,random,17,1,6,(6),out of bounds,True,True,22,224952
+varOutOfBounds,guided,17,1,-2,(-2),out of bounds,True,True,22,455675
+varOutOfBounds,guided,18,1,-2,(-2),out of bounds,True,True,22,235834
+varOutOfBounds,random,18,1,-5,(-5),out of bounds,True,True,22,245791
+varOutOfBounds,random,19,1,-9,(-9),out of bounds,True,True,22,229467
+varOutOfBounds,guided,19,1,-2,(-2),out of bounds,True,True,22,300634
+varOutOfBounds,guided,20,1,-2,(-2),out of bounds,True,True,22,217093
+varOutOfBounds,random,20,1,-6,(-6),out of bounds,True,True,22,232306
+varOutOfBounds,random,21,1,-5,(-5),out of bounds,True,True,22,255656
+varOutOfBounds,guided,21,1,-2,(-2),out of bounds,True,True,22,208187
+varOutOfBounds,guided,22,1,-2,(-2),out of bounds,True,True,22,230813
+varOutOfBounds,random,22,1,-6,(-6),out of bounds,True,True,22,241496
+varOutOfBounds,random,23,1,-1,(-1),ok,True,False,23,233548
+varOutOfBounds,random,23,2,-8,(-8),out of bounds,True,True,22,205256
+varOutOfBounds,guided,23,1,-2,(-2),out of bounds,True,True,22,253622
+varOutOfBounds,guided,24,1,-2,(-2),out of bounds,True,True,22,410208
+varOutOfBounds,random,24,1,2,(2),out of bounds,True,True,22,797739
+varOutOfBounds,random,25,1,2,(2),out of bounds,True,True,22,515249
+varOutOfBounds,guided,25,1,-2,(-2),out of bounds,True,True,22,364342
+varOutOfBounds,guided,26,1,-2,(-2),out of bounds,True,True,22,219672
+varOutOfBounds,random,26,1,-4,(-4),out of bounds,True,True,22,243511
+varOutOfBounds,random,27,1,10,(10),out of bounds,True,True,22,240002
+varOutOfBounds,guided,27,1,-2,(-2),out of bounds,True,True,22,251774
+varOutOfBounds,guided,28,1,-2,(-2),out of bounds,True,True,22,217272
+varOutOfBounds,random,28,1,-7,(-7),out of bounds,True,True,22,406498
+varOutOfBounds,random,29,1,7,(7),out of bounds,True,True,22,229001
+varOutOfBounds,guided,29,1,-2,(-2),out of bounds,True,True,22,213630
+getElement,guided,0,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,252982
+getElement,random,0,1,2,"([I:0, 0, 0, 0, 0], 2)",ok,True,False,8,162830
+getElement,random,0,2,3,"([I:0, 0, 0, 0, 0], 3)",ok,True,False,8,94406
+getElement,random,0,3,-9,"([I:0, 0, 0, 0, 0], -9)",out of bounds,True,True,7,81313
+getElement,random,1,1,-6,"([I:0, 0, 0, 0, 0], -6)",out of bounds,True,True,7,112273
+getElement,guided,1,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,119570
+getElement,guided,2,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,109709
+getElement,random,2,1,-9,"([I:0, 0, 0, 0, 0], -9)",out of bounds,True,True,7,268785
+getElement,random,3,1,-3,"([I:0, 0, 0, 0, 0], -3)",out of bounds,True,True,7,155448
+getElement,guided,3,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,119689
+getElement,guided,4,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,106301
+getElement,random,4,1,-3,"([I:0, 0, 0, 0, 0], -3)",out of bounds,True,True,7,115486
+getElement,random,5,1,9,"([I:0, 0, 0, 0, 0], 9)",out of bounds,True,True,7,164012
+getElement,guided,5,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,113338
+getElement,guided,6,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,111753
+getElement,random,6,1,8,"([I:0, 0, 0, 0, 0], 8)",out of bounds,True,True,7,121544
+getElement,random,7,1,0,"([I:0, 0, 0, 0, 0], 0)",ok,True,False,8,231726
+getElement,random,7,2,-6,"([I:0, 0, 0, 0, 0], -6)",out of bounds,True,True,7,91686
+getElement,guided,7,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,186597
+getElement,guided,8,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,112915
+getElement,random,8,1,-3,"([I:0, 0, 0, 0, 0], -3)",out of bounds,True,True,7,153162
+getElement,random,9,1,4,"([I:0, 0, 0, 0, 0], 4)",out of bounds,True,True,7,118584
+getElement,guided,9,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,106873
+getElement,guided,10,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,204333
+getElement,random,10,1,8,"([I:0, 0, 0, 0, 0], 8)",out of bounds,True,True,7,144492
+getElement,random,11,1,4,"([I:0, 0, 0, 0, 0], 4)",out of bounds,True,True,7,144569
+getElement,guided,11,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,118303
+getElement,guided,12,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,120039
+getElement,random,12,1,5,"([I:0, 0, 0, 0, 0], 5)",out of bounds,True,True,7,216154
+getElement,random,13,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,147434
+getElement,guided,13,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,117429
+getElement,guided,14,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,141861
+getElement,random,14,1,-7,"([I:0, 0, 0, 0, 0], -7)",out of bounds,True,True,7,230882
+getElement,random,15,1,-4,"([I:0, 0, 0, 0, 0], -4)",out of bounds,True,True,7,200042
+getElement,guided,15,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,170392
+getElement,guided,16,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,107936
+getElement,random,16,1,1,"([I:0, 0, 0, 0, 0], 1)",ok,True,False,8,137374
+getElement,random,16,2,5,"([I:0, 0, 0, 0, 0], 5)",out of bounds,True,True,7,88071
+getElement,random,17,1,6,"([I:0, 0, 0, 0, 0], 6)",out of bounds,True,True,7,145264
+getElement,guided,17,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,309908
+getElement,guided,18,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,110217
+getElement,random,18,1,-5,"([I:0, 0, 0, 0, 0], -5)",out of bounds,True,True,7,127919
+getElement,random,19,1,-9,"([I:0, 0, 0, 0, 0], -9)",out of bounds,True,True,7,117545
+getElement,guided,19,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,151299
+getElement,guided,20,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,109067
+getElement,random,20,1,-6,"([I:0, 0, 0, 0, 0], -6)",out of bounds,True,True,7,126749
+getElement,random,21,1,-5,"([I:0, 0, 0, 0, 0], -5)",out of bounds,True,True,7,113830
+getElement,guided,21,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,105496
+getElement,guided,22,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,177977
+getElement,random,22,1,-6,"([I:0, 0, 0, 0, 0], -6)",out of bounds,True,True,7,162488
+getElement,random,23,1,-1,"([I:0, 0, 0, 0, 0], -1)",ok,True,False,8,136161
+getElement,random,23,2,-8,"([I:0, 0, 0, 0, 0], -8)",out of bounds,True,True,7,86128
+getElement,guided,23,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,106129
+getElement,guided,24,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,104065
+getElement,random,24,1,2,"([I:0, 0, 0, 0, 0], 2)",ok,True,False,8,137552
+getElement,random,24,2,8,"([I:0, 0, 0, 0, 0], 8)",out of bounds,True,True,7,82786
+getElement,random,25,1,2,"([I:0, 0, 0, 0, 0], 2)",ok,True,False,8,259020
+getElement,random,25,2,-10,"([I:0, 0, 0, 0, 0], -10)",out of bounds,True,True,7,109316
+getElement,guided,25,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,112107
+getElement,guided,26,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,119812
+getElement,random,26,1,-4,"([I:0, 0, 0, 0, 0], -4)",out of bounds,True,True,7,112594
+getElement,random,27,1,10,"([I:0, 0, 0, 0, 0], 10)",out of bounds,True,True,7,111454
+getElement,guided,27,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,120758
+getElement,guided,28,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,133929
+getElement,random,28,1,-7,"([I:0, 0, 0, 0, 0], -7)",out of bounds,True,True,7,132499
+getElement,random,29,1,7,"([I:0, 0, 0, 0, 0], 7)",out of bounds,True,True,7,114974
+getElement,guided,29,1,-2,"([I:0, 0, 0, 0, 0], -2)",out of bounds,True,True,7,109102
+getElementAtInputIndex,guided,0,1,-1,(-1),out of bounds,True,True,26,252745
+getElementAtInputIndex,random,0,1,2,(2),ok,True,False,27,289883
+getElementAtInputIndex,random,0,2,3,(3),ok,True,False,27,221184
+getElementAtInputIndex,random,0,3,-9,(-9),out of bounds,True,True,26,425394
+getElementAtInputIndex,random,1,1,-6,(-6),out of bounds,True,True,26,377385
+getElementAtInputIndex,guided,1,1,-1,(-1),out of bounds,True,True,26,249403
+getElementAtInputIndex,guided,2,1,-1,(-1),out of bounds,True,True,26,258154
+getElementAtInputIndex,random,2,1,-9,(-9),out of bounds,True,True,26,280106
+getElementAtInputIndex,random,3,1,-3,(-3),out of bounds,True,True,26,374895
+getElementAtInputIndex,guided,3,1,-1,(-1),out of bounds,True,True,26,235461
+getElementAtInputIndex,guided,4,1,-1,(-1),out of bounds,True,True,26,246777
+getElementAtInputIndex,random,4,1,-3,(-3),out of bounds,True,True,26,307031
+getElementAtInputIndex,random,5,1,9,(9),out of bounds,True,True,26,329711
+getElementAtInputIndex,guided,5,1,-1,(-1),out of bounds,True,True,26,237806
+getElementAtInputIndex,guided,6,1,-1,(-1),out of bounds,True,True,26,230516
+getElementAtInputIndex,random,6,1,8,(8),out of bounds,True,True,26,415972
+getElementAtInputIndex,random,7,1,0,(0),ok,True,False,27,280541
+getElementAtInputIndex,random,7,2,-6,(-6),out of bounds,True,True,26,239823
+getElementAtInputIndex,guided,7,1,-1,(-1),out of bounds,True,True,26,236800
+getElementAtInputIndex,guided,8,1,-1,(-1),out of bounds,True,True,26,228004
+getElementAtInputIndex,random,8,1,-3,(-3),out of bounds,True,True,26,298859
+getElementAtInputIndex,random,9,1,4,(4),ok,True,False,27,302291
+getElementAtInputIndex,random,9,2,9,(9),out of bounds,True,True,26,214619
+getElementAtInputIndex,guided,9,1,-1,(-1),out of bounds,True,True,26,237897
+getElementAtInputIndex,guided,10,1,-1,(-1),out of bounds,True,True,26,236337
+getElementAtInputIndex,random,10,1,8,(8),out of bounds,True,True,26,262015
+getElementAtInputIndex,random,11,1,4,(4),ok,True,False,27,299449
+getElementAtInputIndex,random,11,2,7,(7),out of bounds,True,True,26,521981
+getElementAtInputIndex,guided,11,1,-1,(-1),out of bounds,True,True,26,304365
+getElementAtInputIndex,guided,12,1,-1,(-1),out of bounds,True,True,26,237743
+getElementAtInputIndex,random,12,1,5,(5),out of bounds,True,True,26,257895
+getElementAtInputIndex,random,13,1,-2,(-2),out of bounds,True,True,26,250875
+getElementAtInputIndex,guided,13,1,-1,(-1),out of bounds,True,True,26,237671
+getElementAtInputIndex,guided,14,1,-1,(-1),out of bounds,True,True,26,236640
+getElementAtInputIndex,random,14,1,-7,(-7),out of bounds,True,True,26,258882
+getElementAtInputIndex,random,15,1,-4,(-4),out of bounds,True,True,26,256464
+getElementAtInputIndex,guided,15,1,-1,(-1),out of bounds,True,True,26,247662
+getElementAtInputIndex,guided,16,1,-1,(-1),out of bounds,True,True,26,258656
+getElementAtInputIndex,random,16,1,1,(1),ok,True,False,27,261139
+getElementAtInputIndex,random,16,2,5,(5),out of bounds,True,True,26,213693
+getElementAtInputIndex,random,17,1,6,(6),out of bounds,True,True,26,246155
+getElementAtInputIndex,guided,17,1,-1,(-1),out of bounds,True,True,26,377697
+getElementAtInputIndex,guided,18,1,-1,(-1),out of bounds,True,True,26,246609
+getElementAtInputIndex,random,18,1,-5,(-5),out of bounds,True,True,26,256150
+getElementAtInputIndex,random,19,1,-9,(-9),out of bounds,True,True,26,248124
+getElementAtInputIndex,guided,19,1,-1,(-1),out of bounds,True,True,26,249997
+getElementAtInputIndex,guided,20,1,-1,(-1),out of bounds,True,True,26,406766
+getElementAtInputIndex,random,20,1,-6,(-6),out of bounds,True,True,26,257330
+getElementAtInputIndex,random,21,1,-5,(-5),out of bounds,True,True,26,249661
+getElementAtInputIndex,guided,21,1,-1,(-1),out of bounds,True,True,26,300034
+getElementAtInputIndex,guided,22,1,-1,(-1),out of bounds,True,True,26,236853
+getElementAtInputIndex,random,22,1,-6,(-6),out of bounds,True,True,26,268626
+getElementAtInputIndex,random,23,1,-1,(-1),out of bounds,True,True,26,247276
+getElementAtInputIndex,guided,23,1,-1,(-1),out of bounds,True,True,26,457285
+getElementAtInputIndex,guided,24,1,-1,(-1),out of bounds,True,True,26,612771
+getElementAtInputIndex,random,24,1,2,(2),ok,True,False,27,328204
+getElementAtInputIndex,random,24,2,8,(8),out of bounds,True,True,26,211883
+getElementAtInputIndex,random,25,1,2,(2),ok,True,False,27,639351
+getElementAtInputIndex,random,25,2,-10,(-10),out of bounds,True,True,26,310640
+getElementAtInputIndex,guided,25,1,-1,(-1),out of bounds,True,True,26,255913
+getElementAtInputIndex,guided,26,1,-1,(-1),out of bounds,True,True,26,236008
+getElementAtInputIndex,random,26,1,-4,(-4),out of bounds,True,True,26,267757
+getElementAtInputIndex,random,27,1,10,(10),out of bounds,True,True,26,258388
+getElementAtInputIndex,guided,27,1,-1,(-1),out of bounds,True,True,26,379928
+getElementAtInputIndex,guided,28,1,-1,(-1),out of bounds,True,True,26,248666
+getElementAtInputIndex,random,28,1,-7,(-7),out of bounds,True,True,26,257718
+getElementAtInputIndex,random,29,1,7,(7),out of bounds,True,True,26,251635
+getElementAtInputIndex,guided,29,1,-1,(-1),out of bounds,True,True,26,246611
+getElementAtDoubledIndex,guided,0,1,-1,(-1),out of bounds,True,True,22,235997
+getElementAtDoubledIndex,random,0,1,2,(2),out of bounds,True,True,22,275097
+getElementAtDoubledIndex,random,1,1,-6,(-6),out of bounds,True,True,22,227360
+getElementAtDoubledIndex,guided,1,1,-1,(-1),out of bounds,True,True,22,278261
+getElementAtDoubledIndex,guided,2,1,-1,(-1),out of bounds,True,True,22,221124
+getElementAtDoubledIndex,random,2,1,-9,(-9),out of bounds,True,True,22,304535
+getElementAtDoubledIndex,random,3,1,-3,(-3),out of bounds,True,True,22,232067
+getElementAtDoubledIndex,guided,3,1,-1,(-1),out of bounds,True,True,22,219907
+getElementAtDoubledIndex,guided,4,1,-1,(-1),out of bounds,True,True,22,217914
+getElementAtDoubledIndex,random,4,1,-3,(-3),out of bounds,True,True,22,333348
+getElementAtDoubledIndex,random,5,1,9,(9),out of bounds,True,True,22,539385
+getElementAtDoubledIndex,guided,5,1,-1,(-1),out of bounds,True,True,22,213581
+getElementAtDoubledIndex,guided,6,1,-1,(-1),out of bounds,True,True,22,423482
+getElementAtDoubledIndex,random,6,1,8,(8),out of bounds,True,True,22,232861
+getElementAtDoubledIndex,random,7,1,0,(0),ok,True,False,23,245187
+getElementAtDoubledIndex,random,7,2,-6,(-6),out of bounds,True,True,22,216045
+getElementAtDoubledIndex,guided,7,1,-1,(-1),out of bounds,True,True,22,215819
+getElementAtDoubledIndex,guided,8,1,-1,(-1),out of bounds,True,True,22,231649
+getElementAtDoubledIndex,random,8,1,-3,(-3),out of bounds,True,True,22,349197
+getElementAtDoubledIndex,random,9,1,4,(4),out of bounds,True,True,22,320552
+getElementAtDoubledIndex,guided,9,1,-1,(-1),out of bounds,True,True,22,215317
+getElementAtDoubledIndex,guided,10,1,-1,(-1),out of bounds,True,True,22,221921
+getElementAtDoubledIndex,random,10,1,8,(8),out of bounds,True,True,22,264261
+getElementAtDoubledIndex,random,11,1,4,(4),out of bounds,True,True,22,246017
+getElementAtDoubledIndex,guided,11,1,-1,(-1),out of bounds,True,True,22,217551
+getElementAtDoubledIndex,guided,12,1,-1,(-1),out of bounds,True,True,22,242948
+getElementAtDoubledIndex,random,12,1,5,(5),out of bounds,True,True,22,231414
+getElementAtDoubledIndex,random,13,1,-2,(-2),out of bounds,True,True,22,530173
+getElementAtDoubledIndex,guided,13,1,-1,(-1),out of bounds,True,True,22,310301
+getElementAtDoubledIndex,guided,14,1,-1,(-1),out of bounds,True,True,22,215223
+getElementAtDoubledIndex,random,14,1,-7,(-7),out of bounds,True,True,22,229371
+getElementAtDoubledIndex,random,15,1,-4,(-4),out of bounds,True,True,22,223553
+getElementAtDoubledIndex,guided,15,1,-1,(-1),out of bounds,True,True,22,224820
+getElementAtDoubledIndex,guided,16,1,-1,(-1),out of bounds,True,True,22,218858
+getElementAtDoubledIndex,random,16,1,1,(1),ok,True,False,23,268264
+getElementAtDoubledIndex,random,16,2,5,(5),out of bounds,True,True,22,208962
+getElementAtDoubledIndex,random,17,1,6,(6),out of bounds,True,True,22,224089
+getElementAtDoubledIndex,guided,17,1,-1,(-1),out of bounds,True,True,22,225512
+getElementAtDoubledIndex,guided,18,1,-1,(-1),out of bounds,True,True,22,225214
+getElementAtDoubledIndex,random,18,1,-5,(-5),out of bounds,True,True,22,233379
+getElementAtDoubledIndex,random,19,1,-9,(-9),out of bounds,True,True,22,222902
+getElementAtDoubledIndex,guided,19,1,-1,(-1),out of bounds,True,True,22,207434
+getElementAtDoubledIndex,guided,20,1,-1,(-1),out of bounds,True,True,22,236011
+getElementAtDoubledIndex,random,20,1,-6,(-6),out of bounds,True,True,22,327877
+getElementAtDoubledIndex,random,21,1,-5,(-5),out of bounds,True,True,22,235305
+getElementAtDoubledIndex,guided,21,1,-1,(-1),out of bounds,True,True,22,220794
+getElementAtDoubledIndex,guided,22,1,-1,(-1),out of bounds,True,True,22,234061
+getElementAtDoubledIndex,random,22,1,-6,(-6),out of bounds,True,True,22,340360
+getElementAtDoubledIndex,random,23,1,-1,(-1),out of bounds,True,True,22,325599
+getElementAtDoubledIndex,guided,23,1,-1,(-1),out of bounds,True,True,22,207684
+getElementAtDoubledIndex,guided,24,1,-1,(-1),out of bounds,True,True,22,214371
+getElementAtDoubledIndex,random,24,1,2,(2),out of bounds,True,True,22,262007
+getElementAtDoubledIndex,random,25,1,2,(2),out of bounds,True,True,22,252934
+getElementAtDoubledIndex,guided,25,1,-1,(-1),out of bounds,True,True,22,218084
+getElementAtDoubledIndex,guided,26,1,-1,(-1),out of bounds,True,True,22,232363
+getElementAtDoubledIndex,random,26,1,-4,(-4),out of bounds,True,True,22,262196
+getElementAtDoubledIndex,random,27,1,10,(10),out of bounds,True,True,22,261601
+getElementAtDoubledIndex,guided,27,1,-1,(-1),out of bounds,True,True,22,228037
+getElementAtDoubledIndex,guided,28,1,-1,(-1),out of bounds,True,True,22,214022
+getElementAtDoubledIndex,random,28,1,-7,(-7),out of bounds,True,True,22,227852
+getElementAtDoubledIndex,random,29,1,7,(7),out of bounds,True,True,22,436126
+getElementAtDoubledIndex,guided,29,1,-1,(-1),out of bounds,True,True,22,368292

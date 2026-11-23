@@ -1,0 +1,14 @@
+varOutOfBounds:(I)I
+out of bounds;maybe
+getElement:([II)I
+out of bounds;maybe
+getElementAtInputIndex:(I)I
+out of bounds;maybe
+getElementAtDoubledIndex:(I)I
+out of bounds;maybe
+safeExample:(I)I
+out of bounds;maybe
+arrayInBounds:()V
+out of bounds;not-found
+arrayOutOfBounds:()V
+out of bounds;found

@@ -1,0 +1,10 @@
+Validated 84 Java/interpreter cases, 240 campaigns, 260 executions.
+Median times include method loading, preparation and execution; times are in-process wall milliseconds.
+getElement guided: found=30/30, median tests=1, test counts={1: 30}, median time=3.938 ms
+getElement random: found=30/30, median tests=1, test counts={1: 24, 2: 5, 3: 1}, median time=2.347 ms
+getElementAtDoubledIndex guided: found=30/30, median tests=1, test counts={1: 30}, median time=4.839 ms
+getElementAtDoubledIndex random: found=30/30, median tests=1, test counts={1: 28, 2: 2}, median time=2.321 ms
+getElementAtInputIndex guided: found=30/30, median tests=1, test counts={1: 30}, median time=5.108 ms
+getElementAtInputIndex random: found=30/30, median tests=1, test counts={1: 23, 2: 6, 3: 1}, median time=2.283 ms
+varOutOfBounds guided: found=30/30, median tests=1, test counts={1: 30}, median time=5.150 ms
+varOutOfBounds random: found=30/30, median tests=1, test counts={1: 27, 2: 3}, median time=2.348 ms

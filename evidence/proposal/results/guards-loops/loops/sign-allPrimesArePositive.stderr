@@ -1,0 +1,314 @@
+Stepping jpamb.cases.Calls.allPrimesArePositive:(I)V:0:
+ > load:I 0
+Stepping jpamb.cases.Calls.allPrimesArePositive:(I)V:1:
+ > invoke static jpamb.cases.Calls.generatePrimeArray:(I)[I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:0:
+ > get static jpamb.cases.Calls.$assertionsDisabled:Z
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:1:
+ > ifz ne 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:2:
+ > load:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:3:
+ > ifz ge 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:4:
+ > new java.lang.AssertionError
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:8:
+ > load:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:9:
+ > newarray[1D] I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:10:
+ > store:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:11:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:12:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:13:
+ > push:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:14:
+ > array_store I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:15:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:16:
+ > store:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:17:
+ > push:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:18:
+ > store:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:19:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:20:
+ > load:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:21:
+ > if ge 65
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:22:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:65:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:23:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:66:
+ > return:A
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:24:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:25:
+ > store:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:26:
+ > load:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:27:
+ > arraylength
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:28:
+ > store:I 6
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:29:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:30:
+ > store:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:31:
+ > load:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:32:
+ > load:I 6
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:33:
+ > if ge 56
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:34:
+ > load:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:56:
+ > load:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:35:
+ > load:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:57:
+ > ifz eq 63
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:36:
+ > array_load:I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:58:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:37:
+ > store:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:59:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:38:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:60:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:39:
+ > load:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:61:
+ > array_store I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:40:
+ > binary:I rem
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:62:
+ > incr 2 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:41:
+ > ifz eq 44
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:63:
+ > incr 3 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:42:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:44:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:64:
+ > goto 19
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:43:
+ > goto 45
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:45:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:19:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:45:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:46:
+ > load:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:20:
+ > load:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:47:
+ > ifz eq 56
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:21:
+ > if ge 65
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:48:
+ > load:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:56:
+ > load:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:22:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:65:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:49:
+ > load:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:57:
+ > ifz eq 63
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:23:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:66:
+ > return:A
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:50:
+ > binary:I mul
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:58:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:63:
+ > incr 3 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:24:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:51:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:59:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:64:
+ > goto 19
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:25:
+ > store:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:52:
+ > if le 54
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:60:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:19:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:26:
+ > load:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:53:
+ > goto 56
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:54:
+ > incr 7 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:61:
+ > array_store I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:20:
+ > load:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:27:
+ > arraylength
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:55:
+ > goto 31
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:62:
+ > incr 2 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:21:
+ > if ge 65
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:28:
+ > store:I 6
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:31:
+ > load:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:22:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:65:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:29:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:32:
+ > load:I 6
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:23:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:66:
+ > return:A
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:30:
+ > store:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:33:
+ > if ge 56
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:24:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:34:
+ > load:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:56:
+ > load:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:25:
+ > store:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:35:
+ > load:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:57:
+ > ifz eq 63
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:26:
+ > load:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:36:
+ > array_load:I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:58:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:63:
+ > incr 3 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:27:
+ > arraylength
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:37:
+ > store:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:59:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:64:
+ > goto 19
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:28:
+ > store:I 6
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:38:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:60:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:19:
+ > load:I 2
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:29:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:39:
+ > load:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:61:
+ > array_store I
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:20:
+ > load:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:30:
+ > store:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:40:
+ > binary:I rem
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:62:
+ > incr 2 by 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:21:
+ > if ge 65
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:41:
+ > ifz eq 44
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:22:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:65:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:42:
+ > push:I 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:44:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:23:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:66:
+ > return:A
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:43:
+ > goto 45
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:45:
+ > store:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:24:
+ > load:A 1
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:46:
+ > load:I 4
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:25:
+ > store:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:47:
+ > ifz eq 56
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:26:
+ > load:A 5
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:48:
+ > load:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:27:
+ > arraylength
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:49:
+ > load:I 8
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:28:
+ > store:I 6
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:50:
+ > binary:I mul
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:29:
+ > push:I 0
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:51:
+ > load:I 3
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:30:
+ > store:I 7
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:52:
+ > if le 54
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:53:
+ > goto 56
+Stepping jpamb.cases.Calls.generatePrimeArray:(I)[I:54:
+ > incr 7 by 1
+Possible array-write bounds error at jpamb.cases.Calls.generatePrimeArray:(I)[I:14: index={0}, array length={0+}
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before writing.
+Boundary tests unavailable: the input shape or index expression is not supported.
+Possible array-read bounds error at jpamb.cases.Calls.generatePrimeArray:(I)[I:36: index={0+}, array length={0+}
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Boundary tests unavailable: the input shape or index expression is not supported.
+Possible array-write bounds error at jpamb.cases.Calls.generatePrimeArray:(I)[I:61: index={+}, array length={0+}
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before writing.
+Boundary tests unavailable: the input shape or index expression is not supported.

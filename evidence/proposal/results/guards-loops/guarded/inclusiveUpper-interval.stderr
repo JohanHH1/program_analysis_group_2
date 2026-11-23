@@ -1,0 +1,137 @@
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:0:
+ > push:I 5
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:4:
+ > ifz lt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:5:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:13:
+ > push:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:6:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:14:
+ > return:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:7:
+ > arraylength
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:8:
+ > if gt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:9:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:13:
+ > push:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:10:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:14:
+ > return:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:11:
+ > array_load:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:12:
+ > return:I
+Possible array-read bounds error at guardcheck.GuardCases.inclusiveUpper:(I)I:11: index=0:5, array length=5:5
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Candidate boundary inputs: [-1, 0, 4, 5]
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:4:
+ > ifz lt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:13:
+ > push:I 0
+Push: t=Int(), value=0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:14:
+ > return:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:4:
+ > ifz lt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:5:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:6:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:7:
+ > arraylength
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:8:
+ > if gt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:9:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:10:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:11:
+ > array_load:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:12:
+ > return:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:4:
+ > ifz lt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:5:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:6:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:7:
+ > arraylength
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:8:
+ > if gt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:9:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:10:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:11:
+ > array_load:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:12:
+ > return:I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:4:
+ > ifz lt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:5:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:6:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:7:
+ > arraylength
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:8:
+ > if gt 13
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:9:
+ > load:A 1
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:10:
+ > load:I 0
+Stepping guardcheck.GuardCases.inclusiveUpper:(I)I:11:
+ > array_load:I
+Boundary test input=-1: arguments=(-1); outcome=ok; steps=7; reached access=False; confirmed bounds error=False
+Boundary test input=0: arguments=(0); outcome=ok; steps=13; reached access=True; confirmed bounds error=False
+Boundary test input=4: arguments=(4); outcome=ok; steps=13; reached access=True; confirmed bounds error=False
+Boundary test input=5: arguments=(5); outcome=out of bounds; steps=12; reached access=True; confirmed bounds error=True

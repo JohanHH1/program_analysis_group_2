@@ -1,0 +1,150 @@
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I
+Stepping jpamb.cases.Arrays.getElement:([II)I:0:
+ > load:I 1
+Stepping jpamb.cases.Arrays.getElement:([II)I:1:
+ > push:I 1
+Push: t=Int(), value=1
+Stepping jpamb.cases.Arrays.getElement:([II)I:2:
+ > binary:I add
+Stepping jpamb.cases.Arrays.getElement:([II)I:3:
+ > store:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:4:
+ > load:A 0
+Stepping jpamb.cases.Arrays.getElement:([II)I:5:
+ > load:I 2
+Stepping jpamb.cases.Arrays.getElement:([II)I:6:
+ > array_load:I

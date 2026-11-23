@@ -1,0 +1,34 @@
+Stepping jpamb.cases.Arrays.safeExample:(I)I:0:
+ > push:I 5
+Stepping jpamb.cases.Arrays.safeExample:(I)I:1:
+ > newarray[1D] I
+Stepping jpamb.cases.Arrays.safeExample:(I)I:2:
+ > store:A 1
+Stepping jpamb.cases.Arrays.safeExample:(I)I:3:
+ > load:I 0
+Stepping jpamb.cases.Arrays.safeExample:(I)I:4:
+ > ifz lt 13
+Stepping jpamb.cases.Arrays.safeExample:(I)I:5:
+ > load:I 0
+Stepping jpamb.cases.Arrays.safeExample:(I)I:13:
+ > push:I 0
+Stepping jpamb.cases.Arrays.safeExample:(I)I:6:
+ > load:A 1
+Stepping jpamb.cases.Arrays.safeExample:(I)I:14:
+ > return:I
+Stepping jpamb.cases.Arrays.safeExample:(I)I:7:
+ > arraylength
+Stepping jpamb.cases.Arrays.safeExample:(I)I:8:
+ > if ge 13
+Stepping jpamb.cases.Arrays.safeExample:(I)I:9:
+ > load:A 1
+Stepping jpamb.cases.Arrays.safeExample:(I)I:13:
+ > push:I 0
+Stepping jpamb.cases.Arrays.safeExample:(I)I:10:
+ > load:I 0
+Stepping jpamb.cases.Arrays.safeExample:(I)I:14:
+ > return:I
+Stepping jpamb.cases.Arrays.safeExample:(I)I:11:
+ > array_load:I
+Stepping jpamb.cases.Arrays.safeExample:(I)I:12:
+ > return:I

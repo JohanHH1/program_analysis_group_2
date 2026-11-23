@@ -1,0 +1,45 @@
+diff --git a/solutions/dynamic/src/dynamic.py b/solutions/dynamic/src/dynamic.py
+index eb26882..5cbeb6a 100644
+--- a/solutions/dynamic/src/dynamic.py
++++ b/solutions/dynamic/src/dynamic.py
+@@ -291,9 +291,13 @@ def fuzz_input(rand: random.Random, methodid: jvm.AbsMethodID) -> jpamb.case.Inp
+     for p in methodid.extension.params:
+         match p:
+             case jvm.Int():
+-                input.append(jpamb.case.Int(rand.randint(-(1 << 31), 1 << 31)))
++                input.append(jpamb.case.Int(rand.randint(-(1 << 31), (1 << 31) - 1)))
+             case jvm.Boolean():
+                 input.append(jpamb.case.Boolean(1 == rand.randint(0, 1)))
++            case jvm.Array(contains=jvm.Int()):
++                length = rand.randint(0, 10)
++                values = tuple(rand.randint(-(1 << 31), (1 << 31) - 1) for _ in range(length))
++                input.append(jpamb.case.Array(jvm.Int(), values))
+             case a:
+                 raise NotImplementedError(
+                     "Don't know how to create random values for {input}"
+@@ -345,4 +349,4 @@ def analyse():
+             if len(input.values) == 0:
+                 print(f"{query};no")
+             else:
+-                print(f"{query};not-found")
+\ No newline at end of file
++                print(f"{query};not-found")
+diff --git a/solutions/static/src/static.py b/solutions/static/src/static.py
+index 0f38c03..e0fe3d4 100644
+--- a/solutions/static/src/static.py
++++ b/solutions/static/src/static.py
+@@ -198,6 +198,14 @@ class State(sexpr.AsSExpr):
+             joined,
+             locals=tuple(a.widen(b) for a, b in zip(self.locals, joined.locals)),
+             stack=tuple(a.widen(b) for a, b in zip(self.stack, joined.stack)),
++            local_lengths=tuple(
++                a.widen(b) if a is not None and b is not None else None
++                for a, b in zip(self.local_lengths, joined.local_lengths)
++            ),
++            stack_lengths=tuple(
++                a.widen(b) if a is not None and b is not None else None
++                for a, b in zip(self.stack_lengths, joined.stack_lengths)
++            ),
+             arrays=tuple((key, before_arrays[key].widen(value) if key in before_arrays else value)
+                          for key, value in joined.arrays),
+         )

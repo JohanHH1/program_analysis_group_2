@@ -1,0 +1,38 @@
+lengthGrowth sign: completed
+lengthGrowth interval: completed
+lengthGrowth list-only: completed
+lengthGrowth sign+interval: completed
+lengthGrowth sign+list: completed
+lengthGrowth interval+list: completed
+lengthGrowth sign+interval+list: completed
+guardedBoth syntactic: ok maybe - warning on safe method
+guardedBoth sign: ok maybe - warning on safe method
+guardedBoth interval: ok no - no warning on safe method
+guardedBoth sign+interval: ok no - no warning on safe method
+guardedBoth sign+interval+list: ok no - no warning on safe method
+guardedEarlyReturn syntactic: ok maybe - warning on safe method
+guardedEarlyReturn sign: ok maybe - warning on safe method
+guardedEarlyReturn interval: ok no - no warning on safe method
+guardedEarlyReturn sign+interval: ok no - no warning on safe method
+guardedEarlyReturn sign+interval+list: ok no - no warning on safe method
+guardedOffset syntactic: ok maybe - warning on safe method
+guardedOffset sign: ok maybe - warning on safe method
+guardedOffset interval: ok no - no warning on safe method
+guardedOffset sign+interval: ok no - no warning on safe method
+guardedOffset sign+interval+list: ok no - no warning on safe method
+inclusiveUpper syntactic: ok maybe - warning on unsafe method
+inclusiveUpper sign: ok maybe - warning on unsafe method
+inclusiveUpper interval: ok maybe - warning on unsafe method
+inclusiveUpper sign+interval: ok maybe - warning on unsafe method
+inclusiveUpper sign+interval+list: ok maybe - warning on unsafe method
+lowerBoundOnly syntactic: ok maybe - warning on unsafe method
+lowerBoundOnly sign: ok maybe - warning on unsafe method
+lowerBoundOnly interval: ok maybe - warning on unsafe method
+lowerBoundOnly sign+interval: ok maybe - warning on unsafe method
+lowerBoundOnly sign+interval+list: ok maybe - warning on unsafe method
+upperBoundOnly syntactic: ok maybe - warning on unsafe method
+upperBoundOnly sign: ok maybe - warning on unsafe method
+upperBoundOnly interval: ok maybe - warning on unsafe method
+upperBoundOnly sign+interval: ok maybe - warning on unsafe method
+upperBoundOnly sign+interval+list: ok maybe - warning on unsafe method
+Verified 126 Java executions and 30 analyzer runs.

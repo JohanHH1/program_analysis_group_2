@@ -18,11 +18,30 @@ def _walk(node):
     for child in node.named_children:
         yield from _walk(child)
 
+
+def _written_variables(root):
+    """Find local names whose values change after their declaration."""
+    written = set()
+    for node in _walk(root):
+        if node.type == "assignment_expression":
+            target = node.child_by_field_name("left")
+            if target is not None and target.type == "identifier":
+                written.add(target.text.decode())
+        elif node.type == "update_expression":
+            for child in node.named_children:
+                if child.type == "identifier":
+                    written.add(child.text.decode())
+    return written
+
+
 def extract_array_lengths(source):
     parser = tree_sitter.Parser(JAVA_LANGUAGE)
     source_bytes = source.encode() if isinstance(source, str) else source
     tree = parser.parse(source_bytes)
     array_lengths = {}
+    written = _written_variables(tree.root_node)
+    declared = set()
+    ambiguous = set()
 
     for node in _walk(tree.root_node):
         if node.type != "variable_declarator":
@@ -35,15 +54,31 @@ def extract_array_lengths(source):
             continue
         if array_value_node is None:
             continue
-        if array_value_node.type != "array_initializer":
-            continue
-
         array_name = array_name_node.text.decode()
-        array_length = len(array_value_node.named_children)
+        if array_name in declared:
+            ambiguous.add(array_name)
+        declared.add(array_name)
+        if array_value_node.type == "array_initializer":
+            array_length = len(array_value_node.named_children)
+        elif array_value_node.type == "array_creation_expression":
+            dimensions = [child for child in array_value_node.named_children
+                          if child.type == "dimensions_expr"]
+            if (len(dimensions) != 1 or len(dimensions[0].named_children) != 1
+                    or any(child.type == "dimensions" for child in array_value_node.named_children)):
+                continue
+            try:
+                array_length = int(dimensions[0].named_children[0].text.decode())
+            except ValueError:
+                continue
+            if array_length < 0:
+                continue
+        else:
+            continue
 
         array_lengths[array_name] = array_length
 
-    return array_lengths
+    return {name: length for name, length in array_lengths.items()
+            if name not in written and name not in ambiguous}
 
 
 def extract_variable_intervals(source):
@@ -51,6 +86,9 @@ def extract_variable_intervals(source):
     source_bytes = source.encode() if isinstance(source, str) else source
     tree = parser.parse(source_bytes)
     variable_intervals = {}
+    written = _written_variables(tree.root_node)
+    declared = set()
+    ambiguous = set()
 
     for node in _walk(tree.root_node):
         if node.type != "variable_declarator":
@@ -71,15 +109,19 @@ def extract_variable_intervals(source):
         ):
             continue
 
+        variable_name = variable_name_node.text.decode()
+        if variable_name in declared:
+            ambiguous.add(variable_name)
+        declared.add(variable_name)
         try:
             constant = int(value_node.text.decode())
         except ValueError:
             continue
 
-        variable_name = variable_name_node.text.decode()
         variable_intervals[variable_name] = Interval(constant, constant)
 
-    return variable_intervals
+    return {name: interval for name, interval in variable_intervals.items()
+            if name not in written and name not in ambiguous}
 
 
 def extract_parameter_intervals(parameters_node):
@@ -211,7 +253,7 @@ def main():
     methodid = jpamb.getmethodid(
         "syntaxer",
         "1.0",
-        "The Rice Theorem Cookers",
+        "super duper cool gruppen",
         ["syntactic", "python"],
         for_science=True,
     )
@@ -286,7 +328,7 @@ def main():
 
     array_accesses = extract_array_accesses(body)
 
-    array_lengths = extract_array_lengths(source)
+    array_lengths = extract_array_lengths(body.text)
     variable_intervals = extract_parameter_intervals(p)
     variable_intervals.update(extract_variable_intervals(body.text))
 
@@ -307,7 +349,7 @@ def main():
 
     if "unsafe" in classifications:
         print("out of bounds;found")
-    elif "unknown" in classifications:
+    elif "unknown" in classifications or "maybe" in classifications:
         print("out of bounds;maybe")
     else:
         print("out of bounds;not-found")

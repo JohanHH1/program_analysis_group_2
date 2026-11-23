@@ -1,0 +1,101 @@
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:0:
+ > push:I 5
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:4:
+ > ifz lt 9
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:5:
+ > load:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:9:
+ > push:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:6:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:10:
+ > return:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:7:
+ > array_load:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:8:
+ > return:I
+Possible array-read bounds error at guardcheck.GuardCases.lowerBoundOnly:(I)I:7: index={0+}@0:inf, array length=5:5
+Cause: the index may be negative or greater than or equal to the array length.
+Suggested correction: check that 0 <= index < array.length before reading.
+Candidate boundary inputs: [-1, 0, 4, 5]
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:4:
+ > ifz lt 9
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:9:
+ > push:I 0
+Push: t=Int(), value=0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:10:
+ > return:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:4:
+ > ifz lt 9
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:5:
+ > load:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:6:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:7:
+ > array_load:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:8:
+ > return:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:4:
+ > ifz lt 9
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:5:
+ > load:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:6:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:7:
+ > array_load:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:8:
+ > return:I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:0:
+ > push:I 5
+Push: t=Int(), value=5
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:4:
+ > ifz lt 9
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:5:
+ > load:A 1
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:6:
+ > load:I 0
+Stepping guardcheck.GuardCases.lowerBoundOnly:(I)I:7:
+ > array_load:I
+Boundary test input=-1: arguments=(-1); outcome=ok; steps=7; reached access=False; confirmed bounds error=False
+Boundary test input=0: arguments=(0); outcome=ok; steps=9; reached access=True; confirmed bounds error=False
+Boundary test input=4: arguments=(4); outcome=ok; steps=9; reached access=True; confirmed bounds error=False
+Boundary test input=5: arguments=(5); outcome=out of bounds; steps=8; reached access=True; confirmed bounds error=True

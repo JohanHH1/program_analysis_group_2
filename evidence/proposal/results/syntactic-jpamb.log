@@ -1,0 +1,259 @@
+┌ Getting info about analysis
+│ [32m[+][0m Ran syntactic-treesitter-b info
+└ Getting info about analysis
+[32m[+][0m Iteration 1/3, Experiment 1/53 jpamb.cases.Arrays.arrayContent:()V
+[32m[+][0m Iteration 1/3, Experiment 2/53 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Iteration 1/3, Experiment 3/53 jpamb.cases.Arrays.arrayInBounds:()V
+[32m[+][0m Iteration 1/3, Experiment 4/53 jpamb.cases.Arrays.arrayIsNull:()V
+[32m[+][0m Iteration 1/3, Experiment 5/53 jpamb.cases.Arrays.arrayIsNullLength:()V
+[32m[+][0m Iteration 1/3, Experiment 6/53 jpamb.cases.Arrays.arrayLength:()V
+[32m[+][0m Iteration 1/3, Experiment 7/53 jpamb.cases.Arrays.arrayNotEmpty:([I)V
+[32m[+][0m Iteration 1/3, Experiment 8/53 jpamb.cases.Arrays.arrayOutOfBounds:()V
+[32m[+][0m Iteration 1/3, Experiment 9/53 jpamb.cases.Arrays.arraySometimesNull:(I)V
+[32m[+][0m Iteration 1/3, Experiment 10/53 jpamb.cases.Arrays.arraySpellsHello:([C)V
+[32m[+][0m Iteration 1/3, Experiment 11/53 jpamb.cases.Arrays.arraySumIsLarge:([I)V
+[32m[+][0m Iteration 1/3, Experiment 12/53 jpamb.cases.Arrays.binarySearch:(I)V
+[32m[+][0m Iteration 1/3, Experiment 13/53 jpamb.cases.Arrays.getElement:([II)I
+[32m[+][0m Iteration 1/3, Experiment 14/53 jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I
+[32m[+][0m Iteration 1/3, Experiment 15/53 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+[32m[+][0m Iteration 1/3, Experiment 16/53 jpamb.cases.Arrays.safeExample:(I)I
+[32m[+][0m Iteration 1/3, Experiment 17/53 jpamb.cases.Arrays.unsafeExample:(I)I
+[32m[+][0m Iteration 1/3, Experiment 18/53 jpamb.cases.Arrays.varOutOfBounds:(I)I
+[32m[+][0m Iteration 1/3, Experiment 19/53 jpamb.cases.Calls.allPrimesArePositive:(I)V
+[32m[+][0m Iteration 1/3, Experiment 20/53 jpamb.cases.Calls.callsAssertFalse:()V
+[32m[+][0m Iteration 1/3, Experiment 21/53 jpamb.cases.Calls.callsAssertFib:(I)V
+[32m[+][0m Iteration 1/3, Experiment 22/53 jpamb.cases.Calls.callsAssertIf:(Z)V
+[32m[+][0m Iteration 1/3, Experiment 23/53 jpamb.cases.Calls.callsAssertIfWithTrue:()V
+[32m[+][0m Iteration 1/3, Experiment 24/53 jpamb.cases.Calls.callsAssertTrue:()V
+[32m[+][0m Iteration 1/3, Experiment 25/53 jpamb.cases.Dependent.badNormalizedDistance:(II)I
+[32m[+][0m Iteration 1/3, Experiment 26/53 jpamb.cases.Dependent.divisionLoop:(I)V
+[32m[+][0m Iteration 1/3, Experiment 27/53 jpamb.cases.Dependent.normalizedDistance:(II)I
+[32m[+][0m Iteration 1/3, Experiment 28/53 jpamb.cases.Dependent.safeDivByN:(I)I
+[32m[+][0m Iteration 1/3, Experiment 29/53 jpamb.cases.Loops.forever:()V
+[32m[+][0m Iteration 1/3, Experiment 30/53 jpamb.cases.Loops.neverAsserts:()V
+[32m[+][0m Iteration 1/3, Experiment 31/53 jpamb.cases.Loops.neverDivides:()I
+[32m[+][0m Iteration 1/3, Experiment 32/53 jpamb.cases.Loops.terminates:()V
+[32m[+][0m Iteration 1/3, Experiment 33/53 jpamb.cases.Simple.assertBoolean:(Z)V
+[32m[+][0m Iteration 1/3, Experiment 34/53 jpamb.cases.Simple.assertFalse:()V
+[32m[+][0m Iteration 1/3, Experiment 35/53 jpamb.cases.Simple.assertInteger:(I)V
+[32m[+][0m Iteration 1/3, Experiment 36/53 jpamb.cases.Simple.assertPositive:(I)V
+[32m[+][0m Iteration 1/3, Experiment 37/53 jpamb.cases.Simple.assertTrue:()V
+[32m[+][0m Iteration 1/3, Experiment 38/53 jpamb.cases.Simple.checkBeforeAssert:(I)V
+[32m[+][0m Iteration 1/3, Experiment 39/53 jpamb.cases.Simple.checkBeforeDivideByN:(I)I
+[32m[+][0m Iteration 1/3, Experiment 40/53 jpamb.cases.Simple.checkBeforeDivideByN2:(I)I
+[32m[+][0m Iteration 1/3, Experiment 41/53 jpamb.cases.Simple.divideByN:(I)I
+[32m[+][0m Iteration 1/3, Experiment 42/53 jpamb.cases.Simple.divideByNMinus10054203:(I)I
+[32m[+][0m Iteration 1/3, Experiment 43/53 jpamb.cases.Simple.divideByZero:()I
+[32m[+][0m Iteration 1/3, Experiment 44/53 jpamb.cases.Simple.divideZeroByZero:(II)I
+[32m[+][0m Iteration 1/3, Experiment 45/53 jpamb.cases.Simple.doNothing:()V
+[32m[+][0m Iteration 1/3, Experiment 46/53 jpamb.cases.Simple.earlyReturn:()I
+[32m[+][0m Iteration 1/3, Experiment 47/53 jpamb.cases.Simple.justAdd:(II)I
+[32m[+][0m Iteration 1/3, Experiment 48/53 jpamb.cases.Simple.justMulitply:(II)I
+[32m[+][0m Iteration 1/3, Experiment 49/53 jpamb.cases.Simple.justReturn:()I
+[32m[+][0m Iteration 1/3, Experiment 50/53 jpamb.cases.Simple.justReturnNothing:()V
+[32m[+][0m Iteration 1/3, Experiment 51/53 jpamb.cases.Simple.multiError:(Z)I
+[32m[+][0m Iteration 1/3, Experiment 52/53 jpamb.cases.Strings.sayHello:(Ljava/lang/String;)V
+[32m[+][0m Iteration 1/3, Experiment 53/53 jpamb.cases.Tricky.collatz:(I)V
+[32m[+][0m Iteration 2/3, Experiment 1/53 jpamb.cases.Arrays.arrayContent:()V
+[32m[+][0m Iteration 2/3, Experiment 2/53 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Iteration 2/3, Experiment 3/53 jpamb.cases.Arrays.arrayInBounds:()V
+[32m[+][0m Iteration 2/3, Experiment 4/53 jpamb.cases.Arrays.arrayIsNull:()V
+[32m[+][0m Iteration 2/3, Experiment 5/53 jpamb.cases.Arrays.arrayIsNullLength:()V
+[32m[+][0m Iteration 2/3, Experiment 6/53 jpamb.cases.Arrays.arrayLength:()V
+[32m[+][0m Iteration 2/3, Experiment 7/53 jpamb.cases.Arrays.arrayNotEmpty:([I)V
+[32m[+][0m Iteration 2/3, Experiment 8/53 jpamb.cases.Arrays.arrayOutOfBounds:()V
+[32m[+][0m Iteration 2/3, Experiment 9/53 jpamb.cases.Arrays.arraySometimesNull:(I)V
+[32m[+][0m Iteration 2/3, Experiment 10/53 jpamb.cases.Arrays.arraySpellsHello:([C)V
+[32m[+][0m Iteration 2/3, Experiment 11/53 jpamb.cases.Arrays.arraySumIsLarge:([I)V
+[32m[+][0m Iteration 2/3, Experiment 12/53 jpamb.cases.Arrays.binarySearch:(I)V
+[32m[+][0m Iteration 2/3, Experiment 13/53 jpamb.cases.Arrays.getElement:([II)I
+[32m[+][0m Iteration 2/3, Experiment 14/53 jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I
+[32m[+][0m Iteration 2/3, Experiment 15/53 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+[32m[+][0m Iteration 2/3, Experiment 16/53 jpamb.cases.Arrays.safeExample:(I)I
+[32m[+][0m Iteration 2/3, Experiment 17/53 jpamb.cases.Arrays.unsafeExample:(I)I
+[32m[+][0m Iteration 2/3, Experiment 18/53 jpamb.cases.Arrays.varOutOfBounds:(I)I
+[32m[+][0m Iteration 2/3, Experiment 19/53 jpamb.cases.Calls.allPrimesArePositive:(I)V
+[32m[+][0m Iteration 2/3, Experiment 20/53 jpamb.cases.Calls.callsAssertFalse:()V
+[32m[+][0m Iteration 2/3, Experiment 21/53 jpamb.cases.Calls.callsAssertFib:(I)V
+[32m[+][0m Iteration 2/3, Experiment 22/53 jpamb.cases.Calls.callsAssertIf:(Z)V
+[32m[+][0m Iteration 2/3, Experiment 23/53 jpamb.cases.Calls.callsAssertIfWithTrue:()V
+[32m[+][0m Iteration 2/3, Experiment 24/53 jpamb.cases.Calls.callsAssertTrue:()V
+[32m[+][0m Iteration 2/3, Experiment 25/53 jpamb.cases.Dependent.badNormalizedDistance:(II)I
+[32m[+][0m Iteration 2/3, Experiment 26/53 jpamb.cases.Dependent.divisionLoop:(I)V
+[32m[+][0m Iteration 2/3, Experiment 27/53 jpamb.cases.Dependent.normalizedDistance:(II)I
+[32m[+][0m Iteration 2/3, Experiment 28/53 jpamb.cases.Dependent.safeDivByN:(I)I
+[32m[+][0m Iteration 2/3, Experiment 29/53 jpamb.cases.Loops.forever:()V
+[32m[+][0m Iteration 2/3, Experiment 30/53 jpamb.cases.Loops.neverAsserts:()V
+[32m[+][0m Iteration 2/3, Experiment 31/53 jpamb.cases.Loops.neverDivides:()I
+[32m[+][0m Iteration 2/3, Experiment 32/53 jpamb.cases.Loops.terminates:()V
+[32m[+][0m Iteration 2/3, Experiment 33/53 jpamb.cases.Simple.assertBoolean:(Z)V
+[32m[+][0m Iteration 2/3, Experiment 34/53 jpamb.cases.Simple.assertFalse:()V
+[32m[+][0m Iteration 2/3, Experiment 35/53 jpamb.cases.Simple.assertInteger:(I)V
+[32m[+][0m Iteration 2/3, Experiment 36/53 jpamb.cases.Simple.assertPositive:(I)V
+[32m[+][0m Iteration 2/3, Experiment 37/53 jpamb.cases.Simple.assertTrue:()V
+[32m[+][0m Iteration 2/3, Experiment 38/53 jpamb.cases.Simple.checkBeforeAssert:(I)V
+[32m[+][0m Iteration 2/3, Experiment 39/53 jpamb.cases.Simple.checkBeforeDivideByN:(I)I
+[32m[+][0m Iteration 2/3, Experiment 40/53 jpamb.cases.Simple.checkBeforeDivideByN2:(I)I
+[32m[+][0m Iteration 2/3, Experiment 41/53 jpamb.cases.Simple.divideByN:(I)I
+[32m[+][0m Iteration 2/3, Experiment 42/53 jpamb.cases.Simple.divideByNMinus10054203:(I)I
+[32m[+][0m Iteration 2/3, Experiment 43/53 jpamb.cases.Simple.divideByZero:()I
+[32m[+][0m Iteration 2/3, Experiment 44/53 jpamb.cases.Simple.divideZeroByZero:(II)I
+[32m[+][0m Iteration 2/3, Experiment 45/53 jpamb.cases.Simple.doNothing:()V
+[32m[+][0m Iteration 2/3, Experiment 46/53 jpamb.cases.Simple.earlyReturn:()I
+[32m[+][0m Iteration 2/3, Experiment 47/53 jpamb.cases.Simple.justAdd:(II)I
+[32m[+][0m Iteration 2/3, Experiment 48/53 jpamb.cases.Simple.justMulitply:(II)I
+[32m[+][0m Iteration 2/3, Experiment 49/53 jpamb.cases.Simple.justReturn:()I
+[32m[+][0m Iteration 2/3, Experiment 50/53 jpamb.cases.Simple.justReturnNothing:()V
+[32m[+][0m Iteration 2/3, Experiment 51/53 jpamb.cases.Simple.multiError:(Z)I
+[32m[+][0m Iteration 2/3, Experiment 52/53 jpamb.cases.Strings.sayHello:(Ljava/lang/String;)V
+[32m[+][0m Iteration 2/3, Experiment 53/53 jpamb.cases.Tricky.collatz:(I)V
+[32m[+][0m Iteration 3/3, Experiment 1/53 jpamb.cases.Arrays.arrayContent:()V
+[32m[+][0m Iteration 3/3, Experiment 2/53 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Iteration 3/3, Experiment 3/53 jpamb.cases.Arrays.arrayInBounds:()V
+[32m[+][0m Iteration 3/3, Experiment 4/53 jpamb.cases.Arrays.arrayIsNull:()V
+[32m[+][0m Iteration 3/3, Experiment 5/53 jpamb.cases.Arrays.arrayIsNullLength:()V
+[32m[+][0m Iteration 3/3, Experiment 6/53 jpamb.cases.Arrays.arrayLength:()V
+[32m[+][0m Iteration 3/3, Experiment 7/53 jpamb.cases.Arrays.arrayNotEmpty:([I)V
+[32m[+][0m Iteration 3/3, Experiment 8/53 jpamb.cases.Arrays.arrayOutOfBounds:()V
+[32m[+][0m Iteration 3/3, Experiment 9/53 jpamb.cases.Arrays.arraySometimesNull:(I)V
+[32m[+][0m Iteration 3/3, Experiment 10/53 jpamb.cases.Arrays.arraySpellsHello:([C)V
+[32m[+][0m Iteration 3/3, Experiment 11/53 jpamb.cases.Arrays.arraySumIsLarge:([I)V
+[32m[+][0m Iteration 3/3, Experiment 12/53 jpamb.cases.Arrays.binarySearch:(I)V
+[32m[+][0m Iteration 3/3, Experiment 13/53 jpamb.cases.Arrays.getElement:([II)I
+[32m[+][0m Iteration 3/3, Experiment 14/53 jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I
+[32m[+][0m Iteration 3/3, Experiment 15/53 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+[32m[+][0m Iteration 3/3, Experiment 16/53 jpamb.cases.Arrays.safeExample:(I)I
+[32m[+][0m Iteration 3/3, Experiment 17/53 jpamb.cases.Arrays.unsafeExample:(I)I
+[32m[+][0m Iteration 3/3, Experiment 18/53 jpamb.cases.Arrays.varOutOfBounds:(I)I
+[32m[+][0m Iteration 3/3, Experiment 19/53 jpamb.cases.Calls.allPrimesArePositive:(I)V
+[32m[+][0m Iteration 3/3, Experiment 20/53 jpamb.cases.Calls.callsAssertFalse:()V
+[32m[+][0m Iteration 3/3, Experiment 21/53 jpamb.cases.Calls.callsAssertFib:(I)V
+[32m[+][0m Iteration 3/3, Experiment 22/53 jpamb.cases.Calls.callsAssertIf:(Z)V
+[32m[+][0m Iteration 3/3, Experiment 23/53 jpamb.cases.Calls.callsAssertIfWithTrue:()V
+[32m[+][0m Iteration 3/3, Experiment 24/53 jpamb.cases.Calls.callsAssertTrue:()V
+[32m[+][0m Iteration 3/3, Experiment 25/53 jpamb.cases.Dependent.badNormalizedDistance:(II)I
+[32m[+][0m Iteration 3/3, Experiment 26/53 jpamb.cases.Dependent.divisionLoop:(I)V
+[32m[+][0m Iteration 3/3, Experiment 27/53 jpamb.cases.Dependent.normalizedDistance:(II)I
+[32m[+][0m Iteration 3/3, Experiment 28/53 jpamb.cases.Dependent.safeDivByN:(I)I
+[32m[+][0m Iteration 3/3, Experiment 29/53 jpamb.cases.Loops.forever:()V
+[32m[+][0m Iteration 3/3, Experiment 30/53 jpamb.cases.Loops.neverAsserts:()V
+[32m[+][0m Iteration 3/3, Experiment 31/53 jpamb.cases.Loops.neverDivides:()I
+[32m[+][0m Iteration 3/3, Experiment 32/53 jpamb.cases.Loops.terminates:()V
+[32m[+][0m Iteration 3/3, Experiment 33/53 jpamb.cases.Simple.assertBoolean:(Z)V
+[32m[+][0m Iteration 3/3, Experiment 34/53 jpamb.cases.Simple.assertFalse:()V
+[32m[+][0m Iteration 3/3, Experiment 35/53 jpamb.cases.Simple.assertInteger:(I)V
+[32m[+][0m Iteration 3/3, Experiment 36/53 jpamb.cases.Simple.assertPositive:(I)V
+[32m[+][0m Iteration 3/3, Experiment 37/53 jpamb.cases.Simple.assertTrue:()V
+[32m[+][0m Iteration 3/3, Experiment 38/53 jpamb.cases.Simple.checkBeforeAssert:(I)V
+[32m[+][0m Iteration 3/3, Experiment 39/53 jpamb.cases.Simple.checkBeforeDivideByN:(I)I
+[32m[+][0m Iteration 3/3, Experiment 40/53 jpamb.cases.Simple.checkBeforeDivideByN2:(I)I
+[32m[+][0m Iteration 3/3, Experiment 41/53 jpamb.cases.Simple.divideByN:(I)I
+[32m[+][0m Iteration 3/3, Experiment 42/53 jpamb.cases.Simple.divideByNMinus10054203:(I)I
+[32m[+][0m Iteration 3/3, Experiment 43/53 jpamb.cases.Simple.divideByZero:()I
+[32m[+][0m Iteration 3/3, Experiment 44/53 jpamb.cases.Simple.divideZeroByZero:(II)I
+[32m[+][0m Iteration 3/3, Experiment 45/53 jpamb.cases.Simple.doNothing:()V
+[32m[+][0m Iteration 3/3, Experiment 46/53 jpamb.cases.Simple.earlyReturn:()I
+[32m[+][0m Iteration 3/3, Experiment 47/53 jpamb.cases.Simple.justAdd:(II)I
+[32m[+][0m Iteration 3/3, Experiment 48/53 jpamb.cases.Simple.justMulitply:(II)I
+[32m[+][0m Iteration 3/3, Experiment 49/53 jpamb.cases.Simple.justReturn:()I
+[32m[+][0m Iteration 3/3, Experiment 50/53 jpamb.cases.Simple.justReturnNothing:()V
+[32m[+][0m Iteration 3/3, Experiment 51/53 jpamb.cases.Simple.multiError:(Z)I
+[32m[+][0m Iteration 3/3, Experiment 52/53 jpamb.cases.Strings.sayHello:(Ljava/lang/String;)V
+[32m[+][0m Iteration 3/3, Experiment 53/53 jpamb.cases.Tricky.collatz:(I)V
+[32m[+][0m Successfully wrote report to /tmp/syntactic-final-report.sexp
+Cmd:           syntactic-treesitter-b
+Analysis:
+ Name:         syntaxer
+ Version:      1.0
+ Group:        super duper cool gruppen
+ Tags:         ('syntactic', 'python')
+ System:       Linux-7.0.0-38-generic-x86_64-with-glibc2.39
+Experiments:   53
+Iterations:    3
+Timeout:       5.0
+Method                              Score  Time (rel)  Time (abs)
+                                                                 
+jpamb.cases.Arrays                                               
+  arrayContent:()V                   2.42     1.46 Db     0.225 s
+  arrayContentAboveMinus13:()V      -0.45     1.52 Db     0.236 s
+  arrayInBounds:()V                  2.31     1.48 Db     0.227 s
+  arrayIsNull:()V                    1.32     1.50 Db     0.224 s
+  arrayIsNullLength:()V              0.54     1.48 Db     0.223 s
+  arrayLength:()V                    0.54     1.50 Db     0.241 s
+  arrayNotEmpty:([I)V                1.86     1.48 Db     0.222 s
+  arrayOutOfBounds:()V               3.41     1.46 Db     0.222 s
+  arraySometimesNull:(I)V            1.48     1.46 Db     0.220 s
+  arraySpellsHello:([C)V             1.03     1.50 Db     0.213 s
+  arraySumIsLarge:([I)V              0.87     1.56 Db     0.264 s
+  binarySearch:(I)V                  0.87     1.49 Db     0.233 s
+  getElement:([II)I                  1.48     1.49 Db     0.261 s
+  getElementAtDoubledIndex:(I)I      1.48     1.49 Db     0.259 s
+  getElementAtInputIndex:(I)I        1.48     1.55 Db     0.302 s
+  safeExample:(I)I                   1.32     1.47 Db     0.299 s
+  unsafeExample:(I)I                 1.48     1.45 Db     0.260 s
+  varOutOfBounds:(I)I                1.48     1.50 Db     0.273 s
+                                                                 
+jpamb.cases.Calls                                                
+  allPrimesArePositive:(I)V         -9.22     1.47 Db     0.241 s
+  callsAssertFalse:()V              -7.22     1.51 Db     0.234 s
+  callsAssertFib:(I)V                1.86     1.39 Db     0.236 s
+  callsAssertIf:(Z)V                -8.77     1.47 Db     0.247 s
+  callsAssertIfWithTrue:()V          2.31     1.50 Db     0.218 s
+  callsAssertTrue:()V                2.31     1.51 Db     0.251 s
+                                                                 
+jpamb.cases.Dependent                                            
+  badNormalizedDistance:(II)I        0.76     1.52 Db     0.230 s
+  divisionLoop:(I)V                  1.86     1.51 Db     0.271 s
+  normalizedDistance:(II)I           2.31     1.47 Db     0.231 s
+  safeDivByN:(I)I                    2.31     1.49 Db     0.223 s
+                                                                 
+jpamb.cases.Loops                                                
+  forever:()V                        2.31     1.50 Db     0.235 s
+  neverAsserts:()V                   0.54     1.49 Db     0.230 s
+  neverDivides:()I                   2.31     1.45 Db     0.218 s
+  terminates:()V                     3.41     1.52 Db     0.240 s
+                                                                 
+jpamb.cases.Simple                                               
+  assertBoolean:(Z)V                 1.86     1.48 Db     0.221 s
+  assertFalse:()V                    3.41     1.51 Db     0.231 s
+  assertInteger:(I)V                 1.86     1.50 Db     0.222 s
+  assertPositive:(I)V                1.86     1.45 Db     0.223 s
+  assertTrue:()V                     0.54     1.49 Db     0.226 s
+  checkBeforeAssert:(I)V             1.86     1.45 Db     0.249 s
+  checkBeforeDivideByN:(I)I          1.86     1.55 Db     0.242 s
+  checkBeforeDivideByN2:(I)I         0.54     1.49 Db     0.225 s
+  divideByN:(I)I                     0.76     1.45 Db     0.221 s
+  divideByNMinus10054203:(I)I        0.76     1.51 Db     0.223 s
+  divideByZero:()I                   2.31     1.46 Db     0.221 s
+  divideZeroByZero:(II)I             0.76     1.52 Db     0.221 s
+  doNothing:()V                      2.31     1.55 Db     0.244 s
+  earlyReturn:()I                    0.54     1.44 Db     0.219 s
+  justAdd:(II)I                      2.31     1.52 Db     0.222 s
+  justMulitply:(II)I                 2.31     1.46 Db     0.223 s
+  justReturn:()I                     2.31     1.49 Db     0.219 s
+  justReturnNothing:()V              2.31     1.48 Db     0.219 s
+  multiError:(Z)I                    1.86     1.48 Db     0.222 s
+                                                                 
+jpamb.cases.Strings                                              
+  sayHello:(Ljava/lang/String;)V     1.86     1.46 Db     0.244 s
+                                                                 
+jpamb.cases.Tricky                                               
+  collatz:(I)V                       1.86     1.38 Db     0.229 s
+                                                                 
+Totals                                                           
+                                    Score  Time (rel)  Time (abs)
+  Total                             58.09     1.49 Db    12.478 s
+
+--- Categories ---
+
+The following are the categories you identified, including
+how often they were found versus missed. From this, we
+calculate the optimal wager and the corresponding reward.
+Finally, the score represents the proportion of the total
+score attributed to this category.
+
+Category   Found  Missed  Percentage   Wager  Reward  Score
+maybe        7.0     6.0      53.85%  +0.083    0.08   0.04
+found       19.0     7.0      73.08%   +0.86    0.46   2.77
+skip        52.0   160.0      24.53%    -1.0    0.51  27.51
+not-found    3.0    64.0       4.48%  -1e+01    0.91  27.77

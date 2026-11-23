@@ -1,0 +1,34 @@
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:0:
+ > push:I 5
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:1:
+ > newarray[1D] I
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:2:
+ > store:A 1
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:3:
+ > load:I 0
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:4:
+ > ifz lt 9
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:5:
+ > load:I 0
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:9:
+ > push:I 0
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:6:
+ > load:A 1
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:10:
+ > return:I
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:7:
+ > arraylength
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:8:
+ > if lt 11
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:9:
+ > push:I 0
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:11:
+ > load:A 1
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:10:
+ > return:I
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:12:
+ > load:I 0
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:13:
+ > array_load:I
+Stepping guardcheck.GuardCases.guardedEarlyReturn:(I)I:14:
+ > return:I

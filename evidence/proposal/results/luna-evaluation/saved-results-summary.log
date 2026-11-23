@@ -1,0 +1,11 @@
+Selected concrete-input classifications (33 per domain)
+sign {'correct detection': 10, 'correct no-warning': 6, 'false alarm': 17}
+interval {'correct detection': 10, 'correct no-warning': 21, 'false alarm': 2}
+sign+interval {'correct detection': 10, 'correct no-warning': 21, 'false alarm': 2}
+sign+interval+list {'correct detection': 10, 'correct no-warning': 21, 'false alarm': 2}
+
+Paired campaigns: 30 seeds per method; differences are guided minus random
+getElement: tests guided fewer/tie/more=6/24/0, mean paired test difference=-0.233; median paired time difference=1.588 ms, guided faster/tie/slower=0/0/30
+getElementAtDoubledIndex: tests guided fewer/tie/more=2/28/0, mean paired test difference=-0.067; median paired time difference=2.526 ms, guided faster/tie/slower=0/0/30
+getElementAtInputIndex: tests guided fewer/tie/more=7/23/0, mean paired test difference=-0.267; median paired time difference=2.633 ms, guided faster/tie/slower=0/0/30
+varOutOfBounds: tests guided fewer/tie/more=3/27/0, mean paired test difference=-0.100; median paired time difference=2.653 ms, guided faster/tie/slower=0/0/30

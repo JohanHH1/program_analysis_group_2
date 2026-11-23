@@ -1,0 +1,10 @@
+Stepping jpamb.cases.Loops.neverAsserts:()V:0:
+ > push:I 1
+Stepping jpamb.cases.Loops.neverAsserts:()V:1:
+ > store:I 0
+Stepping jpamb.cases.Loops.neverAsserts:()V:2:
+ > load:I 0
+Stepping jpamb.cases.Loops.neverAsserts:()V:3:
+ > ifz le 5
+Stepping jpamb.cases.Loops.neverAsserts:()V:4:
+ > goto 2
