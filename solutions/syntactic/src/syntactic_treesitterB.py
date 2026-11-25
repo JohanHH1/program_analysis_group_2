@@ -406,6 +406,7 @@ def main():
         print(
             f"array access: {access['array']} "
             f"[{access['index']}] "
+            f"classification: {access['classification']} "
             f"line {access['start'].row + 1}, "
             f"column {access['start'].column + 1}",
             file=sys.stderr,
