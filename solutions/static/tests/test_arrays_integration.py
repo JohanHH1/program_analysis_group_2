@@ -56,6 +56,7 @@ def test_built_array_case(method, inputs, expected, domain):
         "arrayContent",
         "arraySumIsLarge",
         "binarySearch",
+        "unsafeIndexFromArray",  # Weak array stores retain extra possible values.
     }:
         assert outcomes == {expected}
 
@@ -68,6 +69,20 @@ def test_array_contents_reach_the_assertion(domain):
     assert outcomes == (
         {"ok"} if domain is SignIntervalList else {"ok", "assertion error"}
     )
+
+
+@pytest.mark.parametrize(
+    "method, domain, expected",
+    [
+        ("safeIndexFromArray", SignInterval, {"ok", "out of bounds"}),
+        ("safeIndexFromArray", SignIntervalList, {"ok"}),
+        ("unsafeIndexFromArray", SignInterval, {"ok", "out of bounds"}),
+        ("unsafeIndexFromArray", SignIntervalList, {"ok", "out of bounds"}),
+    ],
+)
+def test_array_contents_used_as_index(method, domain, expected):
+    outcomes, _ = run_array_case(f"jpamb.cases.Arrays.{method}:(I)I", None, domain)
+    assert outcomes == expected
 
 
 @pytest.mark.parametrize("domain", [SignInterval, SignIntervalList])

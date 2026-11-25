@@ -186,6 +186,29 @@ public class Arrays {
     return array[index];
   }
 
+  @Case("(-1) -> ok")
+  @Case("(0) -> ok")
+  @Case("(2) -> ok")
+  @Case("(3) -> ok")
+  @Tag({ARRAY})
+  public static int safeIndexFromArray(int input) {
+    int[] indices = {0, 1, 2};
+    int[] values = {10, 20, 30};
+    if (input < 0 || input >= indices.length) return 0;
+    return values[indices[input]];
+  }
+
+  @Case("(-1) -> ok")
+  @Case("(0) -> ok")
+  @Case("(2) -> out of bounds")
+  @Tag({ARRAY})
+  public static int unsafeIndexFromArray(int input) {
+    int[] indices = {0, 1, 3};
+    int[] values = {10, 20, 30};
+    if (input < 0 || input >= indices.length) return 0;
+    return values[indices[input]];
+  }
+
 
 
 }
