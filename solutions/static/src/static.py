@@ -793,6 +793,8 @@ def analyse():
 
     parser = argparse.ArgumentParser(description="Analyse a method and test supported array bounds findings.")
     parser.add_argument("method", help="JPAMB method ID, or info")
+    parser.add_argument("--no-boundary-tests", action="store_true",
+                        help="Use static predictions without concrete boundary tests.")
     parser.add_argument("--array-length", type=int,
                         help="Use a non-null int array of this length for an (int[], int) method.")
     arguments = parser.parse_args()
@@ -828,6 +830,7 @@ def analyse():
         _pc, finals = ai.step()
         final |= finals
 
+    confirmed_bounds_error = False
     '''This is for printing errors we find.'''
     for finding in ai.findings.values():
         length = finding.array_length
@@ -869,9 +872,15 @@ def analyse():
                 file=sys.stderr,
             )
             scenario_length = arguments.array_length if finding.pc.method == methodid else None
-            results = run_boundary_tests(bc, finding, array_length=scenario_length)
+            results = ([] if arguments.no_boundary_tests else
+                       run_boundary_tests(bc, finding, array_length=scenario_length))
             ai.boundary_results[finding.pc] = results
-            if not results:
+            # A callee tested alone does not confirm an outcome for its caller.
+            if finding.pc.method == methodid:
+                confirmed_bounds_error |= any(r.confirmed_bounds_error for r in results)
+            if arguments.no_boundary_tests:
+                print("Boundary tests disabled.", file=sys.stderr)
+            elif not results:
                 print(
                     "Boundary tests unavailable: concrete array input requires --array-length "
                     "for the entry method.",
@@ -891,7 +900,9 @@ def analyse():
         final.add("*")
 
     for f in jpamb.QUERIES:
-        if f not in final:
+        if f == "out of bounds" and confirmed_bounds_error:
+            print(f"{f};confirmed")
+        elif f not in final:
             print(f"{f};no")
         else:
             print(f"{f};maybe")
