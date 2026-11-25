@@ -1,19 +1,22 @@
+import sys
+
 import abstractions as ab
 import pytest
 from nab_example import run_example
-from static import State, selected_domain
+from static import State, interpret, selected_domain
 
 import jvm
 import sexpr
+from jpamb.interpret import Response
 from jvm.state import StackInt
 
-DOMAINS = [ab.SignSet, ab.Interval, ab.SignInterval]
+DOMAINS = [ab.SignSet, ab.Interval, ab.SignInterval, ab.SignIntervalList]
 
 
 @pytest.mark.parametrize("domain", DOMAINS)
 def test_nab_example_uses_equal_branch_refinement_for_all_domains(domain):
     outcomes, value = run_example(domain)
-    if domain is ab.SignInterval:
+    if domain in (ab.SignInterval, ab.SignIntervalList):
         assert outcomes == {"ok"}
         assert value == domain.abstract([StackInt(1)])
     else:
@@ -69,6 +72,43 @@ def test_state_widening_applies_to_locals_and_stack():
     assert widened.stack == (expected,)
 
 
+def test_state_widening_applies_to_array_lengths():
+    value = ab.Interval.from_sign("+")
+    old = State(
+        (value,),
+        (value,),
+        local_lengths=(ab.Interval(1, 1),),
+        stack_lengths=(ab.Interval(1, 1),),
+    )
+    new = State(
+        (value,),
+        (value,),
+        local_lengths=(ab.Interval(1, 2),),
+        stack_lengths=(ab.Interval(1, 2),),
+    )
+
+    widened = old.widen(old | new)
+
+    assert widened.local_lengths == (ab.Interval(1, None),)
+    assert widened.stack_lengths == (ab.Interval(1, None),)
+
+
+def test_state_widening_keeps_unknown_array_length_unknown():
+    value = ab.Interval.from_sign("+")
+    old = State((value,), (value,))
+    new = State(
+        (value,),
+        (value,),
+        local_lengths=(ab.Interval(1, 1),),
+        stack_lengths=(ab.Interval(1, 1),),
+    )
+
+    widened = old.widen(old | new)
+
+    assert widened.local_lengths == (None,)
+    assert widened.stack_lengths == (None,)
+
+
 def test_unrelated_equal_locals_are_not_refined():
     value = ab.SignInterval.top()
     zero = ab.SignInterval.abstract([StackInt(0)])
@@ -100,6 +140,12 @@ def test_trace_hides_provenance_metadata():
         ("sign", ab.SignSet),
         ("interval", ab.Interval),
         ("combined", ab.SignInterval),
+        ("list", ab.SignIntervalList),
+        ("sign+interval+list", ab.SignIntervalList),
+        ("list-only", ab.ListOnly),
+        ("sign+list", ab.SignList),
+        ("interval+list", ab.IntervalList),
+        ("sign+interval", ab.SignInterval),
     ],
 )
 def test_domain_selection(monkeypatch, name, domain):
@@ -114,5 +160,23 @@ def test_default_domain_is_combined(monkeypatch):
 
 def test_invalid_domain_has_a_clear_error(monkeypatch):
     monkeypatch.setenv("JPAMB_DOMAIN", "unknown")
-    with pytest.raises(ValueError, match="sign, interval, or combined"):
+    with pytest.raises(
+        ValueError, match=r"Unknown JPAMB_DOMAIN .*list-only.*sign\+list"
+    ):
         selected_domain()
+
+
+@pytest.mark.parametrize(
+    "method, inputs, limit",
+    [
+        ("jpamb.cases.Calls.allPrimesArePositive:(I)V", "(100)", 100),
+        ("jpamb.cases.Simple.justReturnNothing:()V", "()", 1),
+    ],
+)
+def test_interpreter_respects_trace_limit(monkeypatch, capsys, method, inputs, limit):
+    monkeypatch.setenv("JPAMB_DOMAIN", "list")
+    monkeypatch.setattr(sys, "argv", ["static-interpreter", method, inputs, str(limit)])
+    interpret()
+    response, warnings = Response.parse(capsys.readouterr().out)
+    assert not warnings
+    assert len(response.steps) == limit

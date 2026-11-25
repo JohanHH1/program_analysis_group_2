@@ -24,6 +24,20 @@ wheels = [
 ]
 
 [[package]]
+name = "dynamic"
+version = "0.1.0"
+source = { editable = "../dynamic" }
+dependencies = [
+    { name = "jpamb" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "jpamb", editable = "../../" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.1.1" }]
+
+[[package]]
 name = "hypothesis"
 version = "6.168.2"
 source = { registry = "https://pypi.org/simple" }
@@ -223,6 +237,7 @@ name = "static"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "dynamic" },
     { name = "hypothesis" },
     { name = "jpamb" },
 ]
@@ -234,6 +249,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "dynamic", editable = "../dynamic" },
     { name = "hypothesis", specifier = ">=6.168.2" },
     { name = "jpamb", editable = "../../" },
 ]

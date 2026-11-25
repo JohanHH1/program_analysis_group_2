@@ -15,6 +15,8 @@ def run_example(domain):
     """
     if domain is ab.SignInterval:
         value = domain(ab.SignSet.from_sign("+"), ab.Interval(0, 1))
+    elif domain is ab.SignIntervalList:
+        value = domain(ab.SignInterval(ab.SignSet.from_sign("+"), ab.Interval(0, 1)))
     elif domain is ab.SignSet:
         value = domain.from_sign("+")
     elif domain is ab.Interval:

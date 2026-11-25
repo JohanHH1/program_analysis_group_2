@@ -7,6 +7,12 @@ from dataclasses import dataclass, field, replace
 
 from abstractions import (
     Interval,
+    ListValue,
+    ListDomain,
+    ListOnly,
+    SignList,
+    IntervalList,
+    SignIntervalList,
     SignInterval,
     SignSet,
     chooseDomain,
@@ -22,10 +28,21 @@ from jvm.state import PC, StackInt
 def selected_domain() -> type[chooseDomain]:
     """Use the same domain for analysis and traces, including JPAMB subprocesses."""
     name = os.environ.get("JPAMB_DOMAIN", "combined").lower()
-    domains = {"sign": SignSet, "interval": Interval, "combined": SignInterval}
+    domains = {
+        "sign": SignSet, "interval": Interval, "combined": SignInterval,
+        "list-only": ListOnly, "sign+list": SignList, "interval+list": IntervalList,
+        "sign+interval": SignInterval, "sign+interval+list": SignIntervalList,
+        "list": SignIntervalList,
+    }
     if name not in domains:
-        raise ValueError("JPAMB_DOMAIN must be sign, interval, or combined")
+        raise ValueError(f"Unknown JPAMB_DOMAIN {name!r}. Choose from {', '.join(domains)}")
     return domains[name]
+
+
+def non_null_reference(domain, site=None):
+    if issubclass(domain, ListDomain):
+        return domain.reference(site)
+    return domain.from_sign("+")
 
 
 @dataclass(frozen=True)
@@ -36,6 +53,7 @@ class State(sexpr.AsSExpr):
     # Array lengths follow reference values; None means no known length.
     local_lengths: tuple[chooseDomain | None, ...] = ()
     stack_lengths: tuple[chooseDomain | None, ...] = ()
+    arrays: tuple[tuple[object, ListValue], ...] = field(default=(), repr=False)
 
     def __post_init__(self):
         assert isinstance(self.locals, tuple)
@@ -54,8 +72,8 @@ class State(sexpr.AsSExpr):
         # Origins are internal metadata; keep the existing locals/stack trace format.
         return [
             sexpr.item("state"),
-            sexpr.option("locals", sexpr.sexpr(self.locals)),
-            sexpr.option("stack", sexpr.sexpr(self.stack)),
+            sexpr.option("locals", sexpr.sexpr(tuple(self.trace_value(v) for v in self.locals))),
+            sexpr.option("stack", sexpr.sexpr(tuple(self.trace_value(v) for v in self.stack))),
         ]
 
     def __str__(self):
@@ -66,26 +84,18 @@ class State(sexpr.AsSExpr):
         assert len(self.stack) == len(other.stack), "Stacks should be equal lenght"
         assert len(self.locals) == len(other.locals), "Locals should be equal lenght"
 
+        merged_arrays = dict(self.arrays)
+        for reference, summary in other.arrays:
+            merged_arrays[reference] = (
+                merged_arrays[reference] | summary if reference in merged_arrays else summary
+            )
         return State(
             tuple(s1 | s2 for s1, s2 in zip(self.locals, other.locals)),
             tuple(s1 | s2 for s1, s2 in zip(self.stack, other.stack)),
             tuple(a if a == b else None for a, b in zip(self.origins, other.origins)),
             tuple(join_length(a, b) for a, b in zip(self.local_lengths, other.local_lengths)),
             tuple(join_length(a, b) for a, b in zip(self.stack_lengths, other.stack_lengths)),
-        )
-
-    def widen(self, other):
-        assert isinstance(other, State), f"Expected State but got {other!r}"
-        assert len(self.stack) == len(other.stack), "Stacks should be equal lenght"
-        assert len(self.locals) == len(other.locals), "Locals should be equal lenght"
-
-        return replace(
-            self,
-            locals=tuple(v1.widen(v2) for v1, v2 in zip(self.locals, other.locals)),
-            stack=tuple(v1.widen(v2) for v1, v2 in zip(self.stack, other.stack)),
-            origins=tuple(a if a == b else None for a, b in zip(self.origins, other.origins)),
-            local_lengths=tuple(join_length(a, b) for a, b in zip(self.local_lengths, other.local_lengths)),
-            stack_lengths=tuple(join_length(a, b) for a, b in zip(self.stack_lengths, other.stack_lengths)),
+            tuple(sorted(merged_arrays.items(), key=lambda item: str(item[0]))),
         )
 
     def push(self, value: chooseDomain, origin: int | None = None, length=None):
@@ -125,6 +135,81 @@ class State(sexpr.AsSExpr):
             ),
         )
 
+    def trace_value(self, value):
+        if isinstance(value, ListDomain) and value.references:
+            return f"{value.scalar}#{self.array_summary(value.references)}"
+        return value
+
+    def array_summary(self, references: frozenset | None) -> ListValue:
+        # Unknown references may include external arrays absent from the heap.
+        if references is None:
+            return ListValue.top()
+        arrays = dict(self.arrays)
+        result = ListValue.bot()
+        for reference in references:
+            if reference not in arrays:
+                return ListValue.top()
+            result = result | arrays[reference]
+        return result
+
+    def with_array(self, reference: object, summary: ListValue):
+        arrays = dict(self.arrays)
+        arrays[reference] = summary
+        return replace(self, arrays=tuple(sorted(arrays.items(), key=lambda item: str(item[0]))))
+
+    def write_array(self, references: frozenset | None, index: Interval, value: Interval):
+        return replace(self, arrays=tuple(
+            (site, summary.store(index, value) if references is None or site in references else summary)
+            for site, summary in self.arrays
+        ))
+
+    def havoc_arrays(self):
+        # Calls may mutate array arguments; retaining old contents is unsound.
+        return replace(self, arrays=tuple(
+            (site, ListValue(summary.length, Interval.top())) for site, summary in self.arrays
+        ))
+
+    def array_length(self, position):
+        reference = self.stack[position]
+        if isinstance(reference, ListDomain) and reference.references:
+            length = self.array_summary(reference.references).length
+            return type(reference).from_interval(length)
+        return self.stack_lengths[position]
+
+    def check_bounds(self, position, index, zero):
+        """Return (may fail, may succeed) before projecting a heap length to a scalar."""
+        reference = self.stack[position]
+        if isinstance(reference, ListDomain) and reference.references:
+            summary = self.array_summary(reference.references)
+            bounds = index.interval
+            return summary.may_fail(bounds), not summary.valid_indices(bounds).is_bottom()
+        length = self.stack_lengths[position]
+        if length is None:
+            length = type(index).from_sign("0+")
+        may_fail = (True in index.compare(zero, jvm.CmpOpr.Lt)
+                    or True in index.compare(length, jvm.CmpOpr.Ge))
+        may_succeed = (True in index.compare(zero, jvm.CmpOpr.Ge)
+                       and True in index.compare(length, jvm.CmpOpr.Lt))
+        return may_fail, may_succeed
+
+    def widen(self, joined):
+        before_arrays = dict(self.arrays)
+        return replace(
+            joined,
+            locals=tuple(a.widen(b) for a, b in zip(self.locals, joined.locals)),
+            stack=tuple(a.widen(b) for a, b in zip(self.stack, joined.stack)),
+            local_lengths=tuple(
+                a.widen(b) if a is not None and b is not None else None
+                for a, b in zip(self.local_lengths, joined.local_lengths)
+            ),
+            stack_lengths=tuple(
+                a.widen(b) if a is not None and b is not None else None
+                for a, b in zip(self.stack_lengths, joined.stack_lengths)
+            ),
+            arrays=tuple((key, before_arrays[key].widen(value) if key in before_arrays else value)
+                         for key, value in joined.arrays),
+        )
+
     def assume(self, left, right, op, truth, left_origin=None, right_origin=None):
         """Refine locals on one edge, using load provenance rather than value equality."""
         if left_origin is not None and left_origin == right_origin:
@@ -159,8 +244,10 @@ class ArrayLoadFinding:
     pc: PC
     index: chooseDomain
     array_length: chooseDomain | None
-    # 0 means index=input; 1 means index=input+1; None means not recognised.
+    # The recognized index is input * input_multiplier + input_offset.
     input_offset: int | None = None
+    input_multiplier: int = 1
+    is_store: bool = False
 
 
 def integer_input_slot(methodid: jvm.AbsMethodID) -> int | None:
@@ -175,14 +262,12 @@ def integer_input_slot(methodid: jvm.AbsMethodID) -> int | None:
     return None
 
 
-def index_input_offset(bc: jpamb.Bytecode, pc: PC, state: State) -> int | None:
-    """Recognise direct input or like index = input + 1."""
+def index_input_transform(bc: jpamb.Bytecode, pc: PC, state: State) -> tuple[int, int] | None:
+    """Recognise direct input, input + 1, or input multiplied by a constant."""
     input_slot = integer_input_slot(pc.method)
     if input_slot is None:
         return None
     origin = state.origins[-1]
-    if origin is None:
-        return None
 
     method = bc.getmethod(pc.method)
     # Reject even writes after the access: a simple conservative first check.
@@ -194,34 +279,48 @@ def index_input_offset(bc: jpamb.Bytecode, pc: PC, state: State) -> int | None:
     if "static" not in metadata["access"]:
         return None
     if origin == input_slot:
-        return 0
+        return (1, 0)
 
-    # Only one assignment to the index local, with no branches before the read.
-    writes = [i for i, op in enumerate(method.opcodes)
-              if isinstance(op, (jvm.Store, jvm.Incr)) and op.index == origin]
-    if len(writes) != 1 or not 3 <= writes[0] < pc.offset:
+    # Match either an expression immediately before the read or one assignment
+    # to the index local, with no branches before the read.
+    if origin is None:
+        assignment = pc.offset
+    else:
+        writes = [i for i, op in enumerate(method.opcodes)
+                  if isinstance(op, (jvm.Store, jvm.Incr)) and op.index == origin]
+        if len(writes) != 1 or not 3 <= writes[0] < pc.offset:
+            return None
+        assignment = writes[0]
+        if not isinstance(method.opcodes[assignment], jvm.Store):
+            return None
+    if assignment < 3:
         return None
     if any(isinstance(op, (jvm.If, jvm.Ifz, jvm.Goto))
            for op in method.opcodes[:pc.offset]):
-        return None
-    assignment = writes[0]
-    if not isinstance(method.opcodes[assignment], jvm.Store):
         return None
     match method.opcodes[assignment - 3:assignment]:
         case [jvm.Load(type=jvm.Int(), index=loaded_slot),
               jvm.Push(type=jvm.Int(), value=1),
               jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Add)] if loaded_slot == input_slot:
-            return 1
+            return (1, 1)
+        case [jvm.Load(type=jvm.Int(), index=loaded_slot),
+              jvm.Push(type=jvm.Int(), value=constant),
+              jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Mul)] if loaded_slot == input_slot:
+            return (constant, 0)
+        case [jvm.Push(type=jvm.Int(), value=constant),
+              jvm.Load(type=jvm.Int(), index=loaded_slot),
+              jvm.Binary(type=jvm.Int(), operant=jvm.BinaryOpr.Mul)] if loaded_slot == input_slot:
+            return (constant, 0)
     return None
 
 
 def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
-    """Translate index boundaries into inputs using the recognised addition."""
+    """Translate index boundaries into inputs for the recognized expression."""
     if finding.input_offset is None:
         return []
 
     length = finding.array_length
-    if isinstance(length, SignInterval):
+    if isinstance(length, (SignInterval, ListDomain)):
         length = length.interval
     if not isinstance(length, Interval):
         return []
@@ -230,10 +329,21 @@ def boundary_inputs(finding: ArrayLoadFinding) -> list[int]:
     if not 0 <= length.min <= (1 << 31) - 1:
         return []
 
-    size = length.min
-    # Just below/at the lower boundary, then just below/at the upper boundary.
-    return sorted({index - finding.input_offset for index in (-1, 0, size - 1, size)
-                   if -(1 << 31) <= index - finding.input_offset <= (1 << 31) - 1})
+    multiplier = finding.input_multiplier
+    if multiplier == 0:
+        return []
+
+    candidates = set()
+    for index in (-1, 0, length.min - 1, length.min):
+        numerator = index - finding.input_offset
+        lower = numerator // multiplier
+        upper = -(-numerator // multiplier)
+        for value in (lower, upper):
+            actual_index = value * multiplier + finding.input_offset
+            if (-(1 << 31) <= value < (1 << 31)
+                    and -(1 << 31) <= actual_index < (1 << 31)):
+                candidates.add(value)
+    return sorted(candidates)
 
 
 @dataclass(frozen=True)
@@ -354,42 +464,63 @@ def manystep(
                 value = domain.abstract([StackInt(v)])
 
             elif isinstance(t, jvm.Reference) or str(t).startswith(("L", "[")):
-                value = domain.from_sign("0" if v == 0 else "+")
+                value = domain.from_sign("0") if v == 0 else non_null_reference(domain)
 
             else:
                 raise NotImplementedError(f"unsupported push type {t}")
 
             yield (pc + 1, state.push(value))
 
-        case jvm.NewArray(type=jvm.Int(), dim=1):
+        case jvm.NewArray(type=t, dim=1) if (isinstance(t, jvm.Int)
+                or issubclass(domain, ListDomain) and isinstance(t, jvm.Char)):
             [size],after = state.pop(1)
             if True in size.compare(zero, jvm.CmpOpr.Lt):
                 yield "negative array size"
             if True in size.compare(zero, jvm.CmpOpr.Ge):
-                reference = domain.from_sign("+")
+                reference = non_null_reference(domain, pc)
                 length = size.assume(zero, jvm.CmpOpr.Ge)
-                yield (pc+1, after.push(reference, length=length))
+                if issubclass(domain, ListDomain):
+                    summary = ListValue(length.interval, Interval(0, 0))
+                    old = dict(after.arrays).get(pc, ListValue.bot())
+                    after = after.with_array(pc, old | summary)
+                    yield (pc+1, after.push(reference))
+                else:
+                    yield (pc+1, after.push(reference, length=length))
 
-        case jvm.ArrayStore(type=jvm.Int()):
+        case jvm.ArrayStore(type=t) if (isinstance(t, jvm.Int)
+                or issubclass(domain, ListDomain) and isinstance(t, jvm.Char)):
             # The stack ends with the array reference, index, and value to write.
-            length = state.stack_lengths[-3]
             [reference, index, value], after = state.pop(3)
             if reference.is_bottom() or index.is_bottom() or value.is_bottom():
                 return
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                if length is None:
-                    length = domain.from_sign("0+")
-                if (True in index.compare(zero, jvm.CmpOpr.Lt)
-                        or True in index.compare(length, jvm.CmpOpr.Ge)):
+                may_fail, may_succeed = state.check_bounds(-3, index, zero)
+                if may_fail:
+                    if findings is not None:
+                        length = state.array_length(-3)
+                        if isinstance(reference, ListDomain) and reference.references:
+                            length = state.array_summary(reference.references).length
+                        _, index_state = state.pop(1)
+                        transform = index_input_transform(bc, pc, index_state)
+                        findings[pc] = ArrayLoadFinding(
+                            pc, index, length,
+                            input_offset=transform[1] if transform is not None else None,
+                            input_multiplier=transform[0] if transform is not None else 1,
+                            is_store=True,
+                        )
                     yield "out of bounds"
-                if (True in index.compare(zero, jvm.CmpOpr.Ge)
-                        and True in index.compare(length, jvm.CmpOpr.Lt)):
+                if may_succeed:
+                    if issubclass(domain, ListDomain):
+                        element = value.interval
+                        if isinstance(t, jvm.Char) and not element <= Interval(0, 65535):
+                            element = Interval(0, 65535)
+                        after = after.write_array(reference.references, index.interval, element)
                     yield (pc+1,after)
 
         case jvm.ArrayLength():
-            length = state.stack_lengths[-1]
+            length = state.array_length(-1)
             [reference], after = state.pop(1)
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
@@ -400,27 +531,32 @@ def manystep(
 
         case jvm.ArrayLoad(type=jvm.Int() | jvm.Char()):
             # Before the pop, the array reference is just below the index.
-            length = state.stack_lengths[-2]
             [reference, index], after = state.pop(2)
             if reference.is_bottom() or index.is_bottom():
                 return
             if True in reference.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
             if True in reference.compare(zero, jvm.CmpOpr.Gt):
-                if length is None:
-                    length = domain.from_sign("0+")
-                if (True in index.compare(zero, jvm.CmpOpr.Lt)
-                        or True in index.compare(length, jvm.CmpOpr.Ge)):
+                may_fail, may_succeed = state.check_bounds(-2, index, zero)
+                if may_fail:
                     '''This findings is where we save our possible problems..'''
                     if findings is not None:
+                        length = state.array_length(-2)
+                        if isinstance(reference, ListDomain) and reference.references:
+                            length = state.array_summary(reference.references).length
+                        transform = index_input_transform(bc, pc, state)
                         findings[pc] = ArrayLoadFinding(
-                            pc, index, state.stack_lengths[-2],
-                            input_offset=index_input_offset(bc, pc, state),
+                            pc, index, length,
+                            input_offset=transform[1] if transform is not None else None,
+                            input_multiplier=transform[0] if transform is not None else 1,
                         )
                     yield "out of bounds"
-                if (True in index.compare(zero, jvm.CmpOpr.Ge)
-                        and True in index.compare(length, jvm.CmpOpr.Lt)):
-                    yield(pc+1,after.push(domain.top()))
+                if may_succeed:
+                    value = domain.top()
+                    if issubclass(domain, ListDomain):
+                        summary = after.array_summary(reference.references)
+                        value = domain.from_interval(summary.load(index.interval))
+                    yield(pc+1,after.push(value))
         case jvm.Incr(index=i, amount=amount):
             value = state.load(i)
             increment = domain.abstract([StackInt(amount)])
@@ -468,9 +604,11 @@ def manystep(
 
             yield (
                 PC(method, 0),
-                State(tuple(locals_), (), local_lengths=tuple(lengths_))
+                State(tuple(locals_), (), local_lengths=tuple(lengths_), arrays=state.arrays)
             )
 
+            if after.arrays:
+                after = after.havoc_arrays()
             return_type = str(method).split(")")[-1]
 
             if return_type == "I":
@@ -487,6 +625,8 @@ def manystep(
 
             values, after = state.pop(nargs + 1)
             receiver = values[0]
+            if after.arrays:
+                after = after.havoc_arrays()
 
             if True in receiver.compare(zero, jvm.CmpOpr.Eq):
                 yield "null pointer"
@@ -517,6 +657,7 @@ def initialstate(
     """Use {0: 5} to give the first array length five; other inputs stay unknown."""
     method = bc.getmethod(methodid)
     locals = [domain.bot()] * method.max_locals
+    arrays = {}
     lengths = [None] * method.max_locals
 
     if array_lengths and inputs is not None:
@@ -533,8 +674,12 @@ def initialstate(
                 raise ValueError("Choose an array parameter, such as 0 for the first array.")
             if type(size) is not int or size < 0:
                 raise ValueError("An array length must be a whole number, zero or greater.")
-            locals[index] = domain.from_sign("+")
-            lengths[index] = domain.abstract([StackInt(size)])
+            site = -(index + 1)
+            locals[index] = non_null_reference(domain, site)
+            if issubclass(domain, ListDomain):
+                arrays[site] = ListValue(Interval(size, size), Interval.top())
+            else:
+                lengths[index] = domain.abstract([StackInt(size)])
     else:
         for i, x in enumerate(inputs.values):
             match x:
@@ -543,15 +688,20 @@ def initialstate(
                 case jpamb.case.Int(value=value):
                     locals[i] = domain.abstract([StackInt(int(value))])
                 case jpamb.case.Array(values=values):
-                    locals[i] = domain.from_sign("+")
-                    lengths[i] = domain.abstract([StackInt(len(values))])
+                    site = -(i + 1)  # Distinct from bytecode allocation sites.
+                    locals[i] = non_null_reference(domain, site)
+                    if issubclass(domain, ListDomain):
+                        items = (StackInt(ord(v) if isinstance(v, str) else v) for v in values)
+                        arrays[site] = ListValue.abstract([items])
+                    else:
+                        lengths[i] = domain.abstract([StackInt(len(values))])
                 case jpamb.case.String():
-                    locals[i] = domain.from_sign("+")
+                    locals[i] = non_null_reference(domain)
 
                 case _:
                     raise NotImplementedError(f"Unsupported value {x!r}")
 
-    state = State(tuple(locals), (), local_lengths=tuple(lengths))
+    state = State(tuple(locals), (), local_lengths=tuple(lengths), arrays=tuple(arrays.items()))
     return {PC(methodid, 0): state}
 
 
@@ -628,11 +778,13 @@ def interpret():
             found_final = True
             jpamb.emit_step(x, pc, f, depth=1)
             steps -= 1
+            if steps == 0:
+                return
 
         x = jpamb.emit_step(x, pc, ai.states, depth=1)
         steps -= 1
 
-    if not found_final:
+    if not found_final and steps > 0:
         jpamb.emit_step(x, pc, "*", depth=1)
 
 
@@ -679,14 +831,39 @@ def analyse():
     '''This is for printing errors we find.'''
     for finding in ai.findings.values():
         length = finding.array_length
+        operation = "write" if finding.is_store else "read"
         print(
-            f"Possible array-read bounds error at {finding.pc}: "
+            f"Possible array-{operation} bounds error at {finding.pc}: "
             f"index={finding.index}, "
             f"array length={length if length is not None else 'unknown'}",
             file=sys.stderr,
         )
+        print(
+            "Cause: the index may be negative or greater than or equal to the array length.",
+            file=sys.stderr,
+        )
+        print(
+            "Suggested correction: check that 0 <= index < array.length before "
+            f"{'writing' if finding.is_store else 'reading'}.",
+            file=sys.stderr,
+        )
         candidates = boundary_inputs(finding)
-        if candidates:
+        if finding.input_offset is None:
+            print(
+                "Boundary tests unavailable: the input shape or index expression is not supported.",
+                file=sys.stderr,
+            )
+        elif finding.input_multiplier == 0:
+            print(
+                "Boundary tests unavailable: multiplying by zero makes the index constant.",
+                file=sys.stderr,
+            )
+        elif not candidates:
+            print(
+                "Boundary tests unavailable: the array length is not a known supported constant.",
+                file=sys.stderr,
+            )
+        else:
             print(
                 f"Candidate boundary inputs: {candidates}",
                 file=sys.stderr,
@@ -694,6 +871,12 @@ def analyse():
             scenario_length = arguments.array_length if finding.pc.method == methodid else None
             results = run_boundary_tests(bc, finding, array_length=scenario_length)
             ai.boundary_results[finding.pc] = results
+            if not results:
+                print(
+                    "Boundary tests unavailable: concrete array input requires --array-length "
+                    "for the entry method.",
+                    file=sys.stderr,
+                )
             for result in results:
                 print(
                     f"Boundary test input={result.input_value}: "
