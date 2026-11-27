@@ -406,6 +406,8 @@ def main():
         print(
             f"array access: {access['array']} "
             f"[{access['index']}] "
+            f"index expression: {access['index_expression']} "
+            f"array length: {access['array_length']} "
             f"classification: {access['classification']} "
             f"line {access['start'].row + 1}, "
             f"column {access['start'].column + 1}",

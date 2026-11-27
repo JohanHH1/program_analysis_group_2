@@ -297,9 +297,7 @@ def test_integration_extracts_and_classifies():
     }
     """
     body = method_body(source)
-    # reads array lengths
     array_lengths = extract_array_lengths(source)
-    # looks for array accesses {"array": "values", "index": "0"}, osv
     accesses = extract_array_accesses(body)
     classifications = {
         access["index"]: classify_array_access(access, array_lengths)
