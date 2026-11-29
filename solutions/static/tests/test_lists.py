@@ -274,3 +274,38 @@ def test_array_load_projects_element_into_selected_scalar(domain, expected):
     pc = PC(jvm.AbsMethodID.decode("jpamb.cases.Arrays.arrayInBounds:()V"), 0)
     [(_, after)] = manystep({pc: jvm.ArrayLoad(jvm.Int(), offset=0)}, pc, state, domain)
     assert after.stack[-1].scalar == expected
+
+
+@pytest.mark.parametrize("store", [False, True])
+def test_successful_array_access_refines_index_but_keeps_error_path(store):
+    domain = D
+    ref = domain.reference("a")
+    index = domain.from_interval(I(-1, 5))
+    value = domain.abstract([StackInt(7)])
+    stack = (ref, index, value) if store else (ref, index)
+    origins = (None, 0, None) if store else (None, 0)
+    state = State((index,), stack, origins, arrays=(("a", L(I(3, 3), I(0, 0))),))
+    pc = PC(jvm.AbsMethodID.decode("jpamb.cases.Arrays.arrayInBounds:()V"), 0)
+    instruction = jvm.ArrayStore(jvm.Int(), offset=0) if store else jvm.ArrayLoad(jvm.Int(), offset=0)
+    outcomes = list(manystep({pc: instruction}, pc, state, domain))
+    assert "out of bounds" in outcomes
+    [(next_pc, after)] = [outcome for outcome in outcomes if isinstance(outcome, tuple)]
+    assert next_pc == pc + 1
+    assert after.locals[0].interval == I(0, 2)
+
+
+def test_successful_access_helps_prove_a_later_access_safe():
+    domain = D
+    ref = domain.reference("a")
+    index = domain.from_interval(I(-1, 5))
+    state = State((index,), (ref, index), (None, 0), arrays=(("a", L(I(3, 3), I(0, 0))),))
+    pc = PC(jvm.AbsMethodID.decode("jpamb.cases.Arrays.arrayInBounds:()V"), 0)
+    load = jvm.ArrayLoad(jvm.Int(), offset=0)
+    first = list(manystep({pc: load}, pc, state, domain))
+    assert "out of bounds" in first
+    [(_, after)] = [outcome for outcome in first if isinstance(outcome, tuple)]
+    _, after = after.pop()  # Discard the first loaded value.
+    after = after.push(ref).push(after.locals[0], origin=0)
+    second = list(manystep({pc: load}, pc, after, domain))
+    assert "out of bounds" not in second
+    assert len(second) == 1

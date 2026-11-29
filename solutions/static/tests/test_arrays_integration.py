@@ -172,15 +172,14 @@ def test_analysis_reports_findings_and_boundary_status(method, extra_args, messa
         capture_output=True,
         check=True,
     )
-    assert "out of bounds;maybe" in result.stdout
+    expected_category = "confirmed" if message == "confirmed bounds error=True" else "maybe"
+    assert f"out of bounds;{expected_category}" in result.stdout
     assert (
         "Cause: the index may be negative or greater than or equal to the array length."
         in result.stderr
     )
     assert "Suggested correction: check that 0 <= index < array.length" in result.stderr
     assert message in result.stderr
-
-
 @pytest.mark.parametrize(
     "multiplier, expected",
     [

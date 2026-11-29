@@ -192,6 +192,16 @@ class State(sexpr.AsSExpr):
                        and True in index.compare(length, jvm.CmpOpr.Lt))
         return may_fail, may_succeed
 
+    def refine_access_index(self, reference, index, origin):
+        """On the successful path, an array index must be within its bounds."""
+        if not isinstance(reference, ListDomain) or not reference.references:
+            return self, index
+        valid = self.array_summary(reference.references).valid_indices(index.interval)
+        narrowed = index & type(index).from_interval(valid)
+        if narrowed.is_bottom():
+            return None, narrowed
+        return (self.refine_local(origin, narrowed) if origin is not None else self), narrowed
+
     def widen(self, joined):
         before_arrays = dict(self.arrays)
         return replace(
@@ -490,6 +500,7 @@ def manystep(
         case jvm.ArrayStore(type=t) if (isinstance(t, jvm.Int)
                 or issubclass(domain, ListDomain) and isinstance(t, jvm.Char)):
             # The stack ends with the array reference, index, and value to write.
+            index_origin = state.origins[-2]
             [reference, index, value], after = state.pop(3)
             if reference.is_bottom() or index.is_bottom() or value.is_bottom():
                 return
@@ -512,6 +523,9 @@ def manystep(
                         )
                     yield "out of bounds"
                 if may_succeed:
+                    after, index = after.refine_access_index(reference, index, index_origin)
+                    if after is None:
+                        return
                     if issubclass(domain, ListDomain):
                         element = value.interval
                         if isinstance(t, jvm.Char) and not element <= Interval(0, 65535):
@@ -531,6 +545,7 @@ def manystep(
 
         case jvm.ArrayLoad(type=jvm.Int() | jvm.Char()):
             # Before the pop, the array reference is just below the index.
+            index_origin = state.origins[-1]
             [reference, index], after = state.pop(2)
             if reference.is_bottom() or index.is_bottom():
                 return
@@ -552,6 +567,9 @@ def manystep(
                         )
                     yield "out of bounds"
                 if may_succeed:
+                    after, index = after.refine_access_index(reference, index, index_origin)
+                    if after is None:
+                        return
                     value = domain.top()
                     if issubclass(domain, ListDomain):
                         summary = after.array_summary(reference.references)
