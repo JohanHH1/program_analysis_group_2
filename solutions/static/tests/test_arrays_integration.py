@@ -167,7 +167,7 @@ def test_analysis_reports_findings_and_boundary_status(method, extra_args, messa
     result = subprocess.run(
         command,
         cwd=ROOT,
-        env={**os.environ, "JPAMB_DOMAIN": "list"},
+        env={**os.environ, "JPAMB_DOMAIN": "sign+interval+list"},
         text=True,
         capture_output=True,
         check=True,
@@ -269,7 +269,7 @@ def test_array_write_has_a_detailed_finding():
     result = subprocess.run(
         command,
         cwd=ROOT,
-        env={**os.environ, "JPAMB_DOMAIN": "list"},
+        env={**os.environ, "JPAMB_DOMAIN": "sign+interval+list"},
         text=True,
         capture_output=True,
         check=True,

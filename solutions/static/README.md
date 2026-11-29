@@ -3,11 +3,11 @@
 Run commands from the repository root using its Python environment:
 
 ```sh
-source .venv/bin/activate
+source .jpamb-eval/bin/activate
 jpamb analyse static-analysis
 ```
 
-The default domain is now `SignInterval`. Select a baseline explicitly without
+The default domain is `SignIntervalList` (sign + interval + list). Select a baseline explicitly without
 editing code:
 
 ```sh
@@ -20,13 +20,13 @@ List tracking can also be selected independently or combined with the numeric
 domains:
 
 ```sh
-JPAMB_DOMAIN=list-only jpamb analyse static-analysis
+JPAMB_DOMAIN=list jpamb analyse static-analysis
 JPAMB_DOMAIN=sign+list jpamb analyse static-analysis
 JPAMB_DOMAIN=interval+list jpamb analyse static-analysis
 JPAMB_DOMAIN=sign+interval+list jpamb analyse static-analysis
 ```
 
-`list` is an alias for `sign+interval+list`. The list heap tracks possible
+`list-only` is also accepted as an alias for `list`. The list heap tracks possible
 lengths and integer or character array contents; short arrays with known length
 can retain per-index information. Unknown references, weak updates, calls, and
 loops can reduce precision. It does not model `java.util.List` or arbitrary Java.
