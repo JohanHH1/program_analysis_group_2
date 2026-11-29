@@ -1,0 +1,113 @@
+┌ Getting info about analysis
+│ [32m[+][0m Ran '/media/swagger/Disk 2/analasys/program_analysis_group_2/.jpamb-eval/bin/static-analysis' info
+└ Getting info about analysis
+[32m[+][0m Iteration 1/3, Experiment 1/20 jpamb.cases.Arrays.arrayContent:()V
+[32m[+][0m Iteration 1/3, Experiment 2/20 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Iteration 1/3, Experiment 3/20 jpamb.cases.Arrays.arrayInBounds:()V
+[32m[+][0m Iteration 1/3, Experiment 4/20 jpamb.cases.Arrays.arrayIsNull:()V
+[32m[+][0m Iteration 1/3, Experiment 5/20 jpamb.cases.Arrays.arrayIsNullLength:()V
+[32m[+][0m Iteration 1/3, Experiment 6/20 jpamb.cases.Arrays.arrayLength:()V
+[32m[+][0m Iteration 1/3, Experiment 7/20 jpamb.cases.Arrays.arrayNotEmpty:([I)V
+[32m[+][0m Iteration 1/3, Experiment 8/20 jpamb.cases.Arrays.arrayOutOfBounds:()V
+[32m[+][0m Iteration 1/3, Experiment 9/20 jpamb.cases.Arrays.arraySometimesNull:(I)V
+[32m[+][0m Iteration 1/3, Experiment 10/20 jpamb.cases.Arrays.arraySpellsHello:([C)V
+[32m[+][0m Iteration 1/3, Experiment 11/20 jpamb.cases.Arrays.arraySumIsLarge:([I)V
+[32m[+][0m Iteration 1/3, Experiment 12/20 jpamb.cases.Arrays.binarySearch:(I)V
+[32m[+][0m Iteration 1/3, Experiment 13/20 jpamb.cases.Arrays.getElement:([II)I
+[32m[+][0m Iteration 1/3, Experiment 14/20 jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I
+[32m[+][0m Iteration 1/3, Experiment 15/20 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+[32m[+][0m Iteration 1/3, Experiment 16/20 jpamb.cases.Arrays.safeExample:(I)I
+[32m[+][0m Iteration 1/3, Experiment 17/20 jpamb.cases.Arrays.unsafeExample:(I)I
+[32m[+][0m Iteration 1/3, Experiment 18/20 jpamb.cases.Arrays.varOutOfBounds:(I)I
+[32m[+][0m Iteration 1/3, Experiment 19/20 jpamb.cases.Arrays.safeIndexFromArray:(I)I
+[32m[+][0m Iteration 1/3, Experiment 20/20 jpamb.cases.Arrays.unsafeIndexFromArray:(I)I
+[32m[+][0m Iteration 2/3, Experiment 1/20 jpamb.cases.Arrays.arrayContent:()V
+[32m[+][0m Iteration 2/3, Experiment 2/20 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Iteration 2/3, Experiment 3/20 jpamb.cases.Arrays.arrayInBounds:()V
+[32m[+][0m Iteration 2/3, Experiment 4/20 jpamb.cases.Arrays.arrayIsNull:()V
+[32m[+][0m Iteration 2/3, Experiment 5/20 jpamb.cases.Arrays.arrayIsNullLength:()V
+[32m[+][0m Iteration 2/3, Experiment 6/20 jpamb.cases.Arrays.arrayLength:()V
+[32m[+][0m Iteration 2/3, Experiment 7/20 jpamb.cases.Arrays.arrayNotEmpty:([I)V
+[32m[+][0m Iteration 2/3, Experiment 8/20 jpamb.cases.Arrays.arrayOutOfBounds:()V
+[32m[+][0m Iteration 2/3, Experiment 9/20 jpamb.cases.Arrays.arraySometimesNull:(I)V
+[32m[+][0m Iteration 2/3, Experiment 10/20 jpamb.cases.Arrays.arraySpellsHello:([C)V
+[32m[+][0m Iteration 2/3, Experiment 11/20 jpamb.cases.Arrays.arraySumIsLarge:([I)V
+[32m[+][0m Iteration 2/3, Experiment 12/20 jpamb.cases.Arrays.binarySearch:(I)V
+[32m[+][0m Iteration 2/3, Experiment 13/20 jpamb.cases.Arrays.getElement:([II)I
+[32m[+][0m Iteration 2/3, Experiment 14/20 jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I
+[32m[+][0m Iteration 2/3, Experiment 15/20 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+[32m[+][0m Iteration 2/3, Experiment 16/20 jpamb.cases.Arrays.safeExample:(I)I
+[32m[+][0m Iteration 2/3, Experiment 17/20 jpamb.cases.Arrays.unsafeExample:(I)I
+[32m[+][0m Iteration 2/3, Experiment 18/20 jpamb.cases.Arrays.varOutOfBounds:(I)I
+[32m[+][0m Iteration 2/3, Experiment 19/20 jpamb.cases.Arrays.safeIndexFromArray:(I)I
+[32m[+][0m Iteration 2/3, Experiment 20/20 jpamb.cases.Arrays.unsafeIndexFromArray:(I)I
+[32m[+][0m Iteration 3/3, Experiment 1/20 jpamb.cases.Arrays.arrayContent:()V
+[32m[+][0m Iteration 3/3, Experiment 2/20 jpamb.cases.Arrays.arrayContentAboveMinus13:()V
+[32m[+][0m Iteration 3/3, Experiment 3/20 jpamb.cases.Arrays.arrayInBounds:()V
+[32m[+][0m Iteration 3/3, Experiment 4/20 jpamb.cases.Arrays.arrayIsNull:()V
+[32m[+][0m Iteration 3/3, Experiment 5/20 jpamb.cases.Arrays.arrayIsNullLength:()V
+[32m[+][0m Iteration 3/3, Experiment 6/20 jpamb.cases.Arrays.arrayLength:()V
+[32m[+][0m Iteration 3/3, Experiment 7/20 jpamb.cases.Arrays.arrayNotEmpty:([I)V
+[32m[+][0m Iteration 3/3, Experiment 8/20 jpamb.cases.Arrays.arrayOutOfBounds:()V
+[32m[+][0m Iteration 3/3, Experiment 9/20 jpamb.cases.Arrays.arraySometimesNull:(I)V
+[32m[+][0m Iteration 3/3, Experiment 10/20 jpamb.cases.Arrays.arraySpellsHello:([C)V
+[32m[+][0m Iteration 3/3, Experiment 11/20 jpamb.cases.Arrays.arraySumIsLarge:([I)V
+[32m[+][0m Iteration 3/3, Experiment 12/20 jpamb.cases.Arrays.binarySearch:(I)V
+[32m[+][0m Iteration 3/3, Experiment 13/20 jpamb.cases.Arrays.getElement:([II)I
+[32m[+][0m Iteration 3/3, Experiment 14/20 jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I
+[32m[+][0m Iteration 3/3, Experiment 15/20 jpamb.cases.Arrays.getElementAtInputIndex:(I)I
+[32m[+][0m Iteration 3/3, Experiment 16/20 jpamb.cases.Arrays.safeExample:(I)I
+[32m[+][0m Iteration 3/3, Experiment 17/20 jpamb.cases.Arrays.unsafeExample:(I)I
+[32m[+][0m Iteration 3/3, Experiment 18/20 jpamb.cases.Arrays.varOutOfBounds:(I)I
+[32m[+][0m Iteration 3/3, Experiment 19/20 jpamb.cases.Arrays.safeIndexFromArray:(I)I
+[32m[+][0m Iteration 3/3, Experiment 20/20 jpamb.cases.Arrays.unsafeIndexFromArray:(I)I
+Cmd:           '/media/swagger/Disk 2/analasys/program_analysis_group_2/.jpamb-eval/bin/static-analysis'
+Analysis:
+ Name:         static
+ Version:      1.0
+ Group:        super duper cool gruppen
+ Tags:         ('static', 'python', 'IntervalList')
+ System:       Linux-7.0.0-43-generic-x86_64-with-glibc2.39
+Experiments:   20
+Iterations:    3
+Timeout:       5.0
+Method                             Score  Time (rel)  Time (abs)
+                                                                
+jpamb.cases.Arrays                                              
+  arrayContent:()V                  3.10     1.36 Db     0.171 s
+  arrayContentAboveMinus13:()V      5.60     1.38 Db     0.165 s
+  arrayInBounds:()V                 5.60     1.38 Db     0.162 s
+  arrayIsNull:()V                   5.60     1.36 Db     0.160 s
+  arrayIsNullLength:()V             5.60     1.37 Db     0.161 s
+  arrayLength:()V                   5.60     1.38 Db     0.162 s
+  arrayNotEmpty:([I)V               2.70     1.38 Db     0.162 s
+  arrayOutOfBounds:()V              5.60     1.38 Db     0.164 s
+  arraySometimesNull:(I)V           5.20     1.32 Db     0.174 s
+  arraySpellsHello:([C)V            2.30     1.37 Db     0.160 s
+  arraySumIsLarge:([I)V             0.20     1.34 Db     0.168 s
+  binarySearch:(I)V                 2.70     1.37 Db     0.175 s
+  getElement:([II)I                 2.70     1.38 Db     0.162 s
+  getElementAtDoubledIndex:(I)I     5.60     1.39 Db     0.169 s
+  getElementAtInputIndex:(I)I       5.60     1.37 Db     0.170 s
+  safeExample:(I)I                  5.60     1.38 Db     0.166 s
+  safeIndexFromArray:(I)I           5.60     1.39 Db     0.167 s
+  unsafeExample:(I)I                5.60     1.41 Db     0.174 s
+  unsafeIndexFromArray:(I)I         5.20     1.36 Db     0.166 s
+  varOutOfBounds:(I)I               5.60     1.39 Db     0.168 s
+                                                                
+Totals                                                          
+                                   Score  Time (rel)  Time (abs)
+  Total                            91.30     1.37 Db     3.327 s
+
+--- Categories ---
+
+The following are the categories you identified, including
+how often they were found versus missed. From this, we
+calculate the optimal wager and the corresponding reward.
+Finally, the score represents the proportion of the total
+score attributed to this category.
+
+Category   Found  Missed  Percentage  Wager  Reward  Score
+no           0.0    81.0       0.00%   -inf    1.00    nan
+maybe       28.0     7.0      80.00%   +1.5    0.60   6.30
+confirmed    4.0     0.0       0.00%   +inf    1.00    nan

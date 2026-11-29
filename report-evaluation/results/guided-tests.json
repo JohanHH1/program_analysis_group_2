@@ -1,0 +1,212 @@
+{
+  "step_limit": 100,
+  "cases": [
+    {
+      "method": "safeExample",
+      "known_out_of_bounds": false,
+      "static_outcomes": [
+        "ok"
+      ],
+      "static_seconds": 0.004353465046733618,
+      "guided_seconds": 1.984182745218277e-06,
+      "guided": []
+    },
+    {
+      "method": "unsafeExample",
+      "known_out_of_bounds": true,
+      "static_outcomes": [
+        "ok",
+        "out of bounds"
+      ],
+      "static_seconds": 0.004633055068552494,
+      "guided_seconds": 0.000472004059702158,
+      "guided": [
+        {
+          "input": -1,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.unsafeExample:(I)I:14",
+          "confirmed_finding": false,
+          "seconds": 0.00010232208296656609,
+          "elapsed_seconds": 0.004761009011417627
+        },
+        {
+          "input": 0,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.unsafeExample:(I)I:12",
+          "confirmed_finding": false,
+          "seconds": 0.00012868596240878105,
+          "elapsed_seconds": 0.004891399061307311
+        },
+        {
+          "input": 4,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.unsafeExample:(I)I:12",
+          "confirmed_finding": false,
+          "seconds": 0.00011565210297703743,
+          "elapsed_seconds": 0.005007953150197864
+        },
+        {
+          "input": 5,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.unsafeExample:(I)I:11",
+          "confirmed_finding": true,
+          "seconds": 9.623984806239605e-05,
+          "elapsed_seconds": 0.005104769021272659
+        }
+      ]
+    },
+    {
+      "method": "varOutOfBounds",
+      "known_out_of_bounds": true,
+      "static_outcomes": [
+        "ok",
+        "out of bounds"
+      ],
+      "static_seconds": 0.0048811009619385,
+      "guided_seconds": 0.0007422368507832289,
+      "guided": [
+        {
+          "input": -2,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.varOutOfBounds:(I)I:21",
+          "confirmed_finding": true,
+          "seconds": 0.00021991180256009102,
+          "elapsed_seconds": 0.005113973980769515
+        },
+        {
+          "input": -1,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.varOutOfBounds:(I)I:22",
+          "confirmed_finding": false,
+          "seconds": 0.00017906795255839825,
+          "elapsed_seconds": 0.005293930880725384
+        },
+        {
+          "input": 1,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.varOutOfBounds:(I)I:22",
+          "confirmed_finding": false,
+          "seconds": 0.00016994215548038483,
+          "elapsed_seconds": 0.005464573856443167
+        },
+        {
+          "input": 2,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.varOutOfBounds:(I)I:21",
+          "confirmed_finding": true,
+          "seconds": 0.000157834030687809,
+          "elapsed_seconds": 0.005623030010610819
+        }
+      ]
+    },
+    {
+      "method": "getElementAtInputIndex",
+      "known_out_of_bounds": true,
+      "static_outcomes": [
+        "ok",
+        "out of bounds"
+      ],
+      "static_seconds": 0.005701929097995162,
+      "guided_seconds": 0.000802747206762433,
+      "guided": [
+        {
+          "input": -1,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.getElementAtInputIndex:(I)I:25",
+          "confirmed_finding": true,
+          "seconds": 0.00022662500850856304,
+          "elapsed_seconds": 0.00593981402926147
+        },
+        {
+          "input": 0,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.getElementAtInputIndex:(I)I:26",
+          "confirmed_finding": false,
+          "seconds": 0.0001885499805212021,
+          "elapsed_seconds": 0.0061292939353734255
+        },
+        {
+          "input": 4,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.getElementAtInputIndex:(I)I:26",
+          "confirmed_finding": false,
+          "seconds": 0.0001796279102563858,
+          "elapsed_seconds": 0.0063095239456743
+        },
+        {
+          "input": 5,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.getElementAtInputIndex:(I)I:25",
+          "confirmed_finding": true,
+          "seconds": 0.00019436492584645748,
+          "elapsed_seconds": 0.006504378980025649
+        }
+      ]
+    },
+    {
+      "method": "getElementAtDoubledIndex",
+      "known_out_of_bounds": true,
+      "static_outcomes": [
+        "ok",
+        "out of bounds"
+      ],
+      "static_seconds": 0.004613531054928899,
+      "guided_seconds": 0.000681307865306735,
+      "guided": [
+        {
+          "input": -1,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:21",
+          "confirmed_finding": true,
+          "seconds": 0.00018991692923009396,
+          "elapsed_seconds": 0.004813557956367731
+        },
+        {
+          "input": 0,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:22",
+          "confirmed_finding": false,
+          "seconds": 0.0001655840314924717,
+          "elapsed_seconds": 0.004980041878297925
+        },
+        {
+          "input": 1,
+          "outcome": "ok",
+          "pc": "jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:22",
+          "confirmed_finding": false,
+          "seconds": 0.00016020797193050385,
+          "elapsed_seconds": 0.005140864988788962
+        },
+        {
+          "input": 2,
+          "outcome": "out of bounds",
+          "pc": "jpamb.cases.Arrays.getElementAtDoubledIndex:(I)I:21",
+          "confirmed_finding": true,
+          "seconds": 0.00015312619507312775,
+          "elapsed_seconds": 0.0052945909556001425
+        }
+      ]
+    },
+    {
+      "method": "safeIndexFromArray",
+      "known_out_of_bounds": false,
+      "static_outcomes": [
+        "ok"
+      ],
+      "static_seconds": 0.0051889989990741014,
+      "guided_seconds": 1.6409903764724731e-06,
+      "guided": []
+    },
+    {
+      "method": "unsafeIndexFromArray",
+      "known_out_of_bounds": true,
+      "static_outcomes": [
+        "ok",
+        "out of bounds"
+      ],
+      "static_seconds": 0.0063268200028687716,
+      "guided_seconds": 2.8850045055150986e-06,
+      "guided": []
+    }
+  ]
+}
